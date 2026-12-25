@@ -64,9 +64,10 @@ footer a{color:var(--accent2)}
 @media(min-width:900px){.previewWrap{position:sticky;top:16px;align-self:start}}
 @media(max-width:899px){
  main{display:flex;flex-direction:column}
- .previewWrap{order:-1;position:sticky;top:6px;z-index:6;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.5)}
- .previewWrap h2{font-size:15px;margin-bottom:6px}
- canvas#card{max-height:36vh;width:auto;max-width:100%}
+ /* Preview is NOT sticky on mobile and stays after all edit sections,
+    so it never covers the screen while editing (owner feedback). */
+ .previewWrap{position:static;padding:16px}
+ canvas#card{width:100%;max-width:400px}
  .actionGrid{gap:8px;margin-top:8px}
  .actionGrid .btn{padding:11px 4px;font-size:14.5px}
  .viewOnly .previewWrap{position:static}
@@ -81,6 +82,11 @@ footer a{color:var(--accent2)}
 .uiToggle .modeBtn{min-height:56px;font-size:18px}
 body.wizardMode .editor{display:none}
 body.advancedMode .wizard{display:none}
+/* Wizard: preview (with download/share/animated) only at final step 7.
+   Steps 1-6 show no preview at all, on phone or desktop.
+   Canvas stays in DOM (display:none) so draw/export keep working. */
+body.wizardMode:not(.wizFinal):not(.viewOnly) .previewWrap{display:none}
+body.viewOnly .previewWrap{display:block;position:static}
 .viewOnly .wizard,.viewOnly .uiToggleWrap{display:none}
 .wizProgress{height:12px;border-radius:8px;background:#0d1830;border:1px solid var(--line);overflow:hidden;margin:8px 0 6px}
 .wizProgressBar{height:100%;width:14.28%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
@@ -212,7 +218,7 @@ body.advancedMode .wizard{display:none}
 
 <div class="wizStep" data-step="6">
 <h2>✅ ပြီးပါပြီ — ပို့လိုက်ပါ</h2>
-<p class="note" style="margin:0">အပေါ်မှာ card ပုံကို ကြည့်ပါ။ ပြင်ချင်တာရှိရင် အောက်က အချက်ကို နှိပ်ပြီး ပြန်ပြင်နိုင်ပါတယ်။</p>
+<p class="note" style="margin:0">အောက်မှာ card ပုံကို ကြည့်ပါ။ ပြင်ချင်တာရှိရင် အောက်က အချက်ကို နှိပ်ပြီး ပြန်ပြင်နိုင်ပါတယ်။</p>
 <div class="wizChips" id="wizSummary"></div>
 <div class="wizActions">
 <button type="button" class="btn" id="wizPngBtn">⬇️ PNG Download</button>
@@ -221,7 +227,7 @@ body.advancedMode .wizard{display:none}
 <button type="button" class="btn secondary" id="wizShareBtn">📤 Share လုပ်ရန်</button>
 <button type="button" class="btn secondary" id="wizLinkBtn">🔗 နာမည်ပါ Link</button>
 </div>
-<p class="note">နာမည်ပါ Link ကို နှိပ်ရင် link နဲ့ Messenger/Viber/Telegram ခလုတ်တွေ preview အောက်မှာ ပေါ်လာပါမည်။</p>
+<p class="note">နာမည်ပါ Link ကို နှိပ်ရင် link နဲ့ Messenger/Viber/Telegram ခလုတ်တွေ အောက်က preview မှာ ပေါ်လာပါမည်။</p>
 <button type="button" class="btn secondary" id="wizResetBtn">↺ အစကနေ ပြန်စရန် (Reset)</button>
 </div>
 
@@ -314,7 +320,7 @@ body.advancedMode .wizard{display:none}
 <div style="flex:1"><label for="photoY">ပုံ အပေါ်/အောက် ရွှေ့ရန်</label>
 <input type="range" id="photoY" min="-50" max="50" value="0"></div>
 </div>
-<p class="note">Frame ပုံစံမှာ preview ပုံကို လက်နဲ့ ဆွဲပြီးလည်း ပုံနေရာ ရွှေ့နိုင်ပါသည်။</p>
+<p class="note">Frame ပုံစံမှာ အောက်ဆုံးက ကြိုကြည့်ပုံကို လက်နဲ့ ဆွဲပြီးလည်း ပုံနေရာ ရွှေ့နိုင်ပါသည်။</p>
 <div class="row">
 <div style="flex:1"><label for="fontSize">စာလုံး အရွယ်အစား</label>
 <input type="range" id="fontSize" min="70" max="140" value="100"></div>
@@ -1955,7 +1961,8 @@ function wizGo(n,scroll){
  $("wizBackBtn").disabled=wizStep===0;
  $("wizNextBtn").style.display=wizStep===WIZ_TITLES.length-1?"none":"";
  $("wizSkipBtn").style.display=WIZ_OPTIONAL.includes(wizStep)?"":"none";
- if(wizStep===WIZ_TITLES.length-1)buildWizSummary();
+ document.body.classList.toggle("wizFinal",wizStep===WIZ_TITLES.length-1);
+ if(wizStep===WIZ_TITLES.length-1){buildWizSummary();draw();}
  if(scroll!==false&&document.body.classList.contains("wizardMode")&&!state.viewOnly){
   const panel=$("wizardPanel");
   if(panel&&panel.scrollIntoView)panel.scrollIntoView({behavior:"smooth",block:"start"});
