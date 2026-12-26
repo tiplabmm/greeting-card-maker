@@ -24,7 +24,7 @@ textarea{min-height:96px;resize:vertical}
 input[type=range]{width:100%;accent-color:var(--accent);height:36px}
 input[type=color]{width:64px;height:44px;border:1px solid var(--line);border-radius:8px;background:#0d1830;padding:2px}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.themeGroup{grid-column:1/-1;font-weight:700;font-size:14px;color:var(--accent2);padding:10px 2px 2px;border-bottom:1px solid #ffffff26;margin-top:4px}
 .theme{height:78px;border-radius:12px;border:3px solid transparent;cursor:pointer;position:relative;transition:transform .15s,border-color .2s,box-shadow .15s}
 .theme:hover{transform:translateY(-2px)}
 .theme span{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 3px #000}
@@ -753,6 +753,41 @@ const PHOTOS=[
  {name:"ကထိန်ပွဲ",file:"bg/kathina-festival.jpg"},
  {name:"မွေးနေ့ကိတ်",file:"bg/birthday-cake.jpg"}
 ];
+
+// Added 30 curated one-click design presets (6 styles × 5 designs).
+const EXTRA_THEMES=[
+ {"name":"အနက်ရွှေ ဂန္ထဝင်","icon":"💎","c1":"#08090d","c2":"#24201b","c3":"#6b552d","accent":"#d4af37","accent2":"#fff0bd","deco":"stars","group":"Luxury & Elegant","bg":4},
+ {"name":"Champagne Pearl","icon":"🥂","c1":"#3c3028","c2":"#8d765b","c3":"#e4d4b5","accent":"#f3dca2","accent2":"#fff8e9","deco":"bokeh","group":"Luxury & Elegant","bg":5},
+ {"name":"Royal Navy","icon":"👑","c1":"#07172d","c2":"#12345a","c3":"#315b82","accent":"#d7b45a","accent2":"#fff0c2","deco":"mandala","group":"Luxury & Elegant","bg":4},
+ {"name":"Emerald Luxe","icon":"✦","c1":"#03251f","c2":"#075344","c3":"#1c8065","accent":"#d6b45b","accent2":"#e7fff3","deco":"stars","group":"Luxury & Elegant","bg":5},
+ {"name":"Rose Gold Prestige","icon":"🌹","c1":"#351321","c2":"#78354b","c3":"#bd7884","accent":"#e8b88c","accent2":"#ffe9d9","deco":"petals","group":"Luxury & Elegant","bg":8},
+ {"name":"ချယ်ရီပန်းနု","icon":"🌸","c1":"#4b1839","c2":"#a84c79","c3":"#e7a4bd","accent":"#ffe0ed","accent2":"#fff6fa","deco":"petals","group":"Floral & Nature","bg":9},
+ {"name":"Lotus Serenity","icon":"🪷","c1":"#123b3c","c2":"#397c78","c3":"#9ac8b4","accent":"#f0d9a1","accent2":"#f5fff6","deco":"petals","group":"Floral & Nature","bg":18},
+ {"name":"Padauk Blossom","icon":"🌼","c1":"#49320a","c2":"#9b711a","c3":"#d6aa38","accent":"#ffe28a","accent2":"#fff6d4","deco":"petals","group":"Floral & Nature","bg":17},
+ {"name":"Misty Mountain","icon":"⛰️","c1":"#142d3b","c2":"#426b78","c3":"#a7c2c2","accent":"#e6e6d4","accent2":"#f6ffff","deco":"waves","group":"Floral & Nature","bg":19},
+ {"name":"Sakura Dream","icon":"🌺","c1":"#40233d","c2":"#93617e","c3":"#d9a5b6","accent":"#f6d9e5","accent2":"#fff5f8","deco":"bokeh","group":"Floral & Nature","bg":8},
+ {"name":"Candy Pop","icon":"🍭","c1":"#4a1c69","c2":"#b13c91","c3":"#ff8bb5","accent":"#ffe16b","accent2":"#fff4fa","deco":"bokeh","group":"Cute & Cartoon","bg":10},
+ {"name":"Birthday Confetti","icon":"🎉","c1":"#32115d","c2":"#8143b8","c3":"#e65d9c","accent":"#ffe47a","accent2":"#fff2d7","deco":"fireworks","group":"Cute & Cartoon","bg":31},
+ {"name":"Blue Balloon","icon":"🎈","c1":"#123b72","c2":"#3986c9","c3":"#8bd6f0","accent":"#ffe28a","accent2":"#f2fbff","deco":"waves","group":"Cute & Cartoon","bg":10},
+ {"name":"Peachy Smile","icon":"😊","c1":"#6c2d26","c2":"#c66a50","c3":"#f2b48a","accent":"#ffe4a9","accent2":"#fff4e8","deco":"bokeh","group":"Cute & Cartoon","bg":10},
+ {"name":"Lavender Dream","icon":"🦄","c1":"#30235f","c2":"#7958a8","c3":"#c6a5e8","accent":"#f7d5ff","accent2":"#fff8ff","deco":"stars","group":"Cute & Cartoon","bg":9},
+ {"name":"ရွှေမြန်မာ့အနုပညာ","icon":"🛕","c1":"#2d1b06","c2":"#755018","c3":"#bd8a2d","accent":"#f4d16d","accent2":"#fff1b8","deco":"mandala","group":"Myanmar Traditional","bg":15},
+ {"name":"ပုဂံရွှေနေဝင်","icon":"🌅","c1":"#3b1d08","c2":"#8d4514","c3":"#d58a30","accent":"#ffe19a","accent2":"#fff2d7","deco":"mandala","group":"Myanmar Traditional","bg":14},
+ {"name":"သင်္ကန်းရောင် ရွှေ","icon":"🙏","c1":"#3c210b","c2":"#87521c","c3":"#c28b39","accent":"#f5d58a","accent2":"#fff2d3","deco":"mandala","group":"Myanmar Traditional","bg":22},
+ {"name":"တော်ဝင်နန်းတော်","icon":"🏯","c1":"#28130a","c2":"#70401d","c3":"#b88745","accent":"#f0d18b","accent2":"#fff4d9","deco":"lanterns","group":"Myanmar Traditional","bg":24},
+ {"name":"မီးပုံးပျံည","icon":"🏮","c1":"#260d2a","c2":"#711d48","c3":"#b64b56","accent":"#f4cf79","accent2":"#fff0bd","deco":"lanterns","group":"Myanmar Traditional","bg":29},
+ {"name":"Arctic Minimal","icon":"❄️","c1":"#142536","c2":"#36546c","c3":"#91b2c6","accent":"#e4f1f7","accent2":"#ffffff","deco":"waves","group":"Minimal & Modern","bg":19},
+ {"name":"Sage Calm","icon":"🌿","c1":"#1d352d","c2":"#567b68","c3":"#a9c4a9","accent":"#e5d7a5","accent2":"#f8fff2","deco":"petals","group":"Minimal & Modern","bg":26},
+ {"name":"Monochrome","icon":"◼️","c1":"#101114","c2":"#34383f","c3":"#747b84","accent":"#e6e6e6","accent2":"#ffffff","deco":"stars","group":"Minimal & Modern","bg":-1},
+ {"name":"Soft Sand","icon":"☀️","c1":"#514536","c2":"#9b876b","c3":"#d9c8a8","accent":"#f4e3bf","accent2":"#fffaf0","deco":"bokeh","group":"Minimal & Modern","bg":20},
+ {"name":"Ocean Breeze","icon":"🌊","c1":"#082d43","c2":"#12637a","c3":"#5db7c0","accent":"#d6f1e9","accent2":"#f3ffff","deco":"waves","group":"Minimal & Modern","bg":25},
+ {"name":"Velvet Romance","icon":"❤️","c1":"#3b1024","c2":"#8d2145","c3":"#cf5975","accent":"#f5c5a5","accent2":"#fff0e8","deco":"petals","group":"Love & Anniversary","bg":8},
+ {"name":"Blush Promise","icon":"💗","c1":"#642c43","c2":"#bd718a","c3":"#edb2bd","accent":"#ffe1e5","accent2":"#fff8f8","deco":"petals","group":"Love & Anniversary","bg":9},
+ {"name":"Midnight Love","icon":"🌙","c1":"#11152f","c2":"#382b62","c3":"#754c83","accent":"#f2c9a4","accent2":"#fff0dc","deco":"stars","group":"Love & Anniversary","bg":13},
+ {"name":"Forever Rose","icon":"🌹","c1":"#3b1018","c2":"#8f2636","c3":"#d66a70","accent":"#f5d28d","accent2":"#fff1dc","deco":"petals","group":"Love & Anniversary","bg":17},
+ {"name":"Golden Anniversary","icon":"💍","c1":"#30220d","c2":"#73541c","c3":"#c49b48","accent":"#f4dc9c","accent2":"#fff8e7","deco":"mandala","group":"Love & Anniversary","bg":5}
+];
+THEMES.push(...EXTRA_THEMES);
 const bgImages=PHOTOS.map(ph=>{const im=new Image();im.onload=()=>draw();im.src=ph.file;return im;});
 const $=id=>document.getElementById(id);
 const FRAMES=[
@@ -1527,13 +1562,22 @@ function draw(){
 
 function buildThemes(){
  const box=$("themes");box.innerHTML="";
+ let lastGroup="";
  THEMES.forEach((t,i)=>{
+  const group=t.group||"မူရင်းဒီဇိုင်းများ";
+  if(group!==lastGroup){
+   const heading=document.createElement("div");
+   heading.className="themeGroup";
+   heading.textContent=group;
+   box.appendChild(heading);
+   lastGroup=group;
+  }
   const d=document.createElement("button");
   d.className="theme"+(i===state.theme?" sel":"");
   d.style.background="radial-gradient(circle at 78% 18%,"+t.accent2+"66,transparent 42%),radial-gradient(circle at 15% 85%,"+t.accent+"55,transparent 45%),linear-gradient(135deg,"+t.c1+","+t.c2+" 55%,"+t.c3+")";d.style.boxShadow="inset 0 0 0 2px "+t.accent+"88, inset 0 -18px 24px rgba(0,0,0,.35)";
   d.innerHTML="<span style=\"font-size:22px;bottom:27px\">"+t.icon+"</span><span>"+t.name+"</span>";
   d.setAttribute("aria-label",t.name);
-  d.onclick=()=>{state.theme=i;buildThemes();draw();};
+  d.onclick=()=>{state.theme=i;if(Number.isInteger(t.bg)){state.bg=t.bg;buildBgs();}buildThemes();draw();};
   box.appendChild(d);
  });
 }
@@ -1563,7 +1607,7 @@ function buildFrames(){
   d.className="theme"+(i===state.frame?" sel":"");
   d.style.background="radial-gradient(circle at 78% 18%,"+f.accent2+"66,transparent 42%),linear-gradient(135deg,"+f.c1+","+f.c2+" 55%,"+f.c3+")";
   d.style.boxShadow="inset 0 0 0 3px "+f.accent+", inset 0 -18px 24px rgba(0,0,0,.35)";
-  d.innerHTML="<span style=\"font-size:22px;bottom:27px\">"+f.icon+"</span><span>"+f.name+"</span>";
+  d.innerHTML="<span style=\"font-size:22px;bottom:27px\">"+t.icon+"</span><span>"+t.name+"</span>";
   d.setAttribute("aria-label",f.name);
   d.onclick=()=>{state.frame=i;buildFrames();draw();};
   box.appendChild(d);
