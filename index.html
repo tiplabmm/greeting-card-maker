@@ -433,7 +433,7 @@ const TEMPLATES={
   "လိုအင်ဆန္ဒများ ပြည့်စုံပြီး ပျော်ရွှင်ချမ်းမြေ့ပါစေ။",
   "အလုပ်အကိုင်များ အောင်မြင်တိုးတက်ပြီး ကျန်းမာချမ်းသာပါစေ။",
   "စိတ်အေးချမ်းပြီး ကံကောင်းခြင်းများ အမြဲ ရောက်ရှိပါစေ။",
-  "မေတ္တာနှင့်အတူ ဆုမွန်ကောင်း တောင်းပေးပါသည်။ ကျန်းမာပျော်ရွှင်ပါစေ.",
+  "မေတ္တာနှင့်အတူ ဆုမွန်ကောင်း တောင်းပေးပါသည်။ ကျန်းမာပျော်ရွှင်ပါစေ။",
   "ကျန်းမာရေးကောင်းမွန်ပြီး ကိုယ်စိတ်နှစ်ဖြာ အမြဲချမ်းသာပါစေ။ နေ့ရက်တိုင်း အားအင်ပြည့်ဝပါစေ။",
   "ကြိုးစားအားထုတ်မှုတိုင်း အောင်မြင်မှုအသီးအပွင့်များ ရရှိပြီး ရည်မှန်းချက်များ ပြည့်ဝပါစေ။",
   "စီးပွားရေးလုပ်ငန်းများ တိုးတက်အောင်မြင်ပြီး ဝင်ငွေများ တိုးပွားကာ အခက်အခဲများ ကင်းဝေးပါစေ။",
@@ -1628,7 +1628,7 @@ function buildFrames(){
   d.className="theme"+(i===state.frame?" sel":"");
   d.style.background="radial-gradient(circle at 78% 18%,"+f.accent2+"66,transparent 42%),linear-gradient(135deg,"+f.c1+","+f.c2+" 55%,"+f.c3+")";
   d.style.boxShadow="inset 0 0 0 3px "+f.accent+", inset 0 -18px 24px rgba(0,0,0,.35)";
-  d.innerHTML="<span style=\"font-size:22px;bottom:27px\">"+t.icon+"</span><span>"+t.name+"</span>";
+  d.innerHTML="<span style=\"font-size:22px;bottom:27px\">"+f.icon+"</span><span>"+f.name+"</span>";
   d.setAttribute("aria-label",f.name);
   d.onclick=()=>{state.frame=i;buildFrames();draw();};
   box.appendChild(d);
@@ -2065,7 +2065,7 @@ function buildWizThemes(){
  const box=$("wizThemes");box.innerHTML="";
  THEMES.forEach((t,i)=>{
   const d=wizTile(box,"theme","<span style=\"font-size:22px;bottom:27px\">"+t.icon+"</span><span>"+t.name+"</span>",t.name,i===state.theme,()=>{
-   state.theme=i;buildThemes();draw();
+   state.theme=i;if(Number.isInteger(t.bg)){state.bg=t.bg;buildBgs();}buildThemes();draw();
   });
   d.style.background="radial-gradient(circle at 78% 18%,"+t.accent2+"66,transparent 42%),radial-gradient(circle at 15% 85%,"+t.accent+"55,transparent 45%),linear-gradient(135deg,"+t.c1+","+t.c2+" 55%,"+t.c3+")";
   d.style.boxShadow="inset 0 0 0 2px "+t.accent+"88, inset 0 -18px 24px rgba(0,0,0,.35)";
