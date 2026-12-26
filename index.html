@@ -182,6 +182,8 @@ body.viewOnly .previewWrap{display:block;position:static}
 <div style="flex:1"><label for="wizBgBlur">နောက်ခံ မှုန်ဝါးမှု (Blur)</label>
 <input type="range" id="wizBgBlur" min="0" max="20" value="8"></div>
 </div>
+<label for="wizPanelAlpha">စာသားနောက်ခံ အလွှာ အထူ (နည်းလျှင် နောက်ခံပုံ ပိုပေါ်မည်)</label>
+<input type="range" id="wizPanelAlpha" min="0" max="80" value="28">
 </div>
 
 <div class="wizStep" data-step="4">
@@ -224,6 +226,9 @@ body.viewOnly .previewWrap{display:block;position:static}
 <button type="button" class="btn" id="wizPngBtn">⬇️ PNG Download</button>
 <button type="button" class="btn" id="wizJpgBtn">⬇️ JPG Download</button>
 <button type="button" class="btn wide" id="wizVideoBtn">🎬 Animated Video ထုတ်ရန် (၆ စက္ကန့်)</button>
+<button type="button" class="btn wide secondary" id="wizGifBtn">🖼️ Animated GIF ထုတ်ရန် (၄ စက္ကန့်)</button>
+<div class="wizProgress" id="wizGifProgressWrap" style="display:none"><div class="wizProgressBar" id="wizGifProgressBar" style="width:0%"></div></div>
+<p class="note" id="wizGifNote" style="display:none"></p>
 <button type="button" class="btn secondary" id="wizShareBtn">📤 Share လုပ်ရန်</button>
 <button type="button" class="btn secondary" id="wizLinkBtn">🔗 နာမည်ပါ Link</button>
 </div>
@@ -306,6 +311,8 @@ body.viewOnly .previewWrap{display:block;position:static}
 <div style="flex:1"><label for="bgBlur">နောက်ခံ မှုန်ဝါးမှု (Blur)</label>
 <input type="range" id="bgBlur" min="0" max="20" value="8"></div>
 </div>
+<label for="panelAlpha">စာသားနောက်ခံ အလွှာ အထူ (နည်းလျှင် နောက်ခံပုံ ပိုပေါ်မည်၊ များလျှင် စာဖတ်ရလွယ်မည်)</label>
+<input type="range" id="panelAlpha" min="0" max="80" value="28">
 <h2 style="margin-top:20px">၃။ Design အရောင် ရွေးပါ</h2>
 <div class="themes" id="themes"></div>
 
@@ -341,6 +348,15 @@ body.viewOnly .previewWrap{display:block;position:static}
 <button class="btn secondary" id="linkBtn">🔗 နာမည်ပါ Link</button>
 </div>
 <button class="btn" id="videoBtn">🎬 Animated Video ထုတ်ရန် (၆ စက္ကန့်)</button>
+<button class="btn secondary" id="gifBtn">🖼️ Animated GIF ထုတ်ရန် (၄ စက္ကန့်)</button>
+<div class="wizProgress" id="gifProgressWrap" style="display:none"><div class="wizProgressBar" id="gifProgressBar" style="width:0%"></div></div>
+<p class="note" id="gifNote">GIF သည် လှုပ်ရှားနေသော ပုံဖိုင် ဖြစ်သည် — Messenger / Viber / Telegram တွင် ပုံကဲ့သို့ ပို့နိုင်ပြီး အလိုအလျောက် လည်ပတ်နေမည်။ အရွယ်အစားသည် ရွေးထားသော ပုံစံ (4:5 / 1:1 / 9:16) အတိုင်း ဖြစ်ပြီး ဖိုင်မကြီးအောင် အကျယ် ၅၄၀px ခန့်ဖြင့် ထုတ်ပေးမည်။</p>
+<div id="gifPreviewBox" style="display:none;margin-top:14px">
+<h2 style="font-size:18px">🖼️ ထုတ်ပြီးသား GIF</h2>
+<img id="gifPreview" alt="Animated GIF ကြိုကြည့်ပုံ" style="width:100%;max-width:400px;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.55);background:#000">
+<button class="btn" id="gifDlBtn">⬇️ GIF Download ဆွဲရန်</button>
+<p class="note">GIF ကို ဒီနေရာမှာ ကြည့်ပြီးမှ Download ခလုတ်နှိပ်ပြီး ဖုန်း/ကွန်ပျူတာထဲ သိမ်းပါ။</p>
+</div>
 <p class="note" id="videoNote">Card ကို လှုပ်ရှားမှု effect ပါသော video အဖြစ် ထုတ်ပေးပါမည်။ ထုတ်ပြီးရင် ဒီနေရာမှာပဲ ကြည့်နိုင်ပြီး Download ခလုတ်နှိပ်မှ ဖုန်းထဲ သိမ်းပါမည်။ MP4 ရရင် TikTok / Facebook Reels / YouTube Shorts တွင် တင်နိုင်ပါသည်။ WebM ဖြစ်ရင် TikTok / Facebook တွင် တိုက်ရိုက် တင်လို့ မရနိုင်ပါ။</p>
 <div id="videoPreviewBox" style="display:none;margin-top:14px">
 <h2 style="font-size:18px">🎬 ထုတ်ပြီးသား Video</h2>
@@ -1033,7 +1049,7 @@ function drawBgPhoto(img,blurPx){
 }
 function outlinedText(text,x,y,outlineWidth){
  ctx.save();ctx.lineJoin="round";ctx.miterLimit=2;
- ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=outlineWidth;
+ ctx.strokeStyle="rgba(0,0,0,.68)";ctx.lineWidth=outlineWidth;
  ctx.strokeText(text,x,y);ctx.restore();
  ctx.fillText(text,x,y);
 }
@@ -1495,28 +1511,29 @@ function draw(){
  const hasBg=!!(bgImg&&bgImg.complete&&bgImg.naturalWidth);
  const dim=Number($("bgDim").value)/100;      // 0..1 overlay darkness
  const blurPx=Number($("bgBlur").value);       // 0..20 blur amount
+ const panelA=Math.min(Math.max(Number($("panelAlpha").value)||0,0),80)/100; // 0..0.80 text-panel opacity
  if(hasBg){
   drawBgPhoto(bgImg,blurPx);
-  // strong dark overlay, darkest at top/bottom where text sits
+  // gentle dark overlay so the bg photo stays visible; text outline/shadow keeps it readable
   const ov=ctx.createLinearGradient(0,0,0,H);
-  ov.addColorStop(0,"rgba(2,6,18,"+(dim*.88).toFixed(3)+")");
-  ov.addColorStop(.45,"rgba(2,6,18,"+(dim*.68).toFixed(3)+")");
-  ov.addColorStop(1,"rgba(2,6,18,"+(dim*.95).toFixed(3)+")");
+  ov.addColorStop(0,"rgba(2,6,18,"+(dim*.55).toFixed(3)+")");
+  ov.addColorStop(.45,"rgba(2,6,18,"+(dim*.34).toFixed(3)+")");
+  ov.addColorStop(1,"rgba(2,6,18,"+(dim*.62).toFixed(3)+")");
   ctx.fillStyle=ov;ctx.fillRect(0,0,W,H);
-  // extra centre darkening behind the text block
+  // light centre darkening behind the text block
   const rg2=ctx.createRadialGradient(W/2,H*.52,80,W/2,H*.52,H*.62);
-  rg2.addColorStop(0,"rgba(2,6,18,"+(dim*.38).toFixed(3)+")");
+  rg2.addColorStop(0,"rgba(2,6,18,"+(dim*.18).toFixed(3)+")");
   rg2.addColorStop(1,"rgba(2,6,18,0)");
   ctx.fillStyle=rg2;ctx.fillRect(0,0,W,H);
  }else drawDeco(theme);
  // elegant glass panel behind text
  ctx.save();
  if(hasBg){const pg=ctx.createLinearGradient(0,150,0,H-180);
-  pg.addColorStop(0,"rgba(4,10,26,"+(0.42+dim*.38).toFixed(3)+")");
-  pg.addColorStop(1,"rgba(4,10,26,"+(0.52+dim*.38).toFixed(3)+")");
+  pg.addColorStop(0,"rgba(4,10,26,"+panelA.toFixed(3)+")");
+  pg.addColorStop(1,"rgba(4,10,26,"+Math.min(panelA+.08,.88).toFixed(3)+")");
   ctx.fillStyle=pg;
-  ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=36;ctx.shadowOffsetY=10;
- }else ctx.fillStyle="rgba(0,0,0,.20)";
+  ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=24;ctx.shadowOffsetY=8;
+ }else ctx.fillStyle="rgba(0,0,0,"+Math.min(panelA*.7,.5).toFixed(3)+")";
  ctx.strokeStyle=hexA(theme.accent,hasBg?.55:.38);ctx.lineWidth=2;
  const panelTop=Math.round(H*.111),panelBot=H-Math.round(H*.133);
  ctx.beginPath();ctx.roundRect(96,panelTop,W-192,panelBot-panelTop,34);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.stroke();
@@ -1701,7 +1718,7 @@ document.addEventListener("input",()=>{state.suppressSave=false;},true);
 document.addEventListener("change",()=>{state.suppressSave=false;},true);
 document.addEventListener("click",e=>{
  const id=e.target&&e.target.id;
- if(["resetBtn","downloadBtn","jpgBtn","shareBtn","linkBtn","copyBtn","videoBtn","videoDlBtn"].includes(id))return;
+ if(["resetBtn","downloadBtn","jpgBtn","shareBtn","linkBtn","copyBtn","videoBtn","videoDlBtn","gifBtn","gifDlBtn","wizGifBtn","wizVideoBtn","wizPngBtn","wizJpgBtn"].includes(id))return;
  if(e.target.closest&&e.target.closest("button"))state.suppressSave=false;
 },true);
 $("resetBtn").onclick=resetAll;
@@ -1709,7 +1726,7 @@ $("resetBtn").onclick=resetAll;
 function collect(){
  return {r:$("recipient").value,s:$("sender").value,o:$("occasion").value,
   m:$("message").value,t:state.theme,b:state.bg,f:$("fontSize").value,c:$("fontColor").value,
-  dm:$("bgDim").value,bl:$("bgBlur").value,md:state.mode,fr:state.frame,pz:$("photoZoom").value,px:$("photoX").value,py:$("photoY").value,sz:state.size,lg:wishLang};
+  dm:$("bgDim").value,bl:$("bgBlur").value,pa:$("panelAlpha").value,md:state.mode,fr:state.frame,pz:$("photoZoom").value,px:$("photoX").value,py:$("photoY").value,sz:state.size,lg:wishLang};
 }
 function apply(d){
  $("recipient").value=d.r||"";$("sender").value=d.s||"";
@@ -1722,6 +1739,7 @@ function apply(d){
  $("fontSize").value=d.f||100;$("fontColor").value=d.c||"#ffffff";
  $("bgDim").value=(d.dm===undefined?70:Math.min(Math.max(Number(d.dm)||0,0),100));
  $("bgBlur").value=(d.bl===undefined?8:Math.min(Math.max(Number(d.bl)||0,0),20));
+ $("panelAlpha").value=(d.pa===undefined?28:Math.min(Math.max(Number(d.pa)||0,0),80));
  state.frame=Math.min(Math.max(Number(d.fr)||0,0),FRAMES.length-1);
  $("photoZoom").value=(d.pz===undefined?115:Math.min(Math.max(Number(d.pz)||115,100),300));
  $("photoX").value=(d.px===undefined?0:Math.min(Math.max(Number(d.px)||0,-50),50));
@@ -1741,7 +1759,7 @@ function decodeData(str){
 }
 
 $("occasion").addEventListener("change",e=>setOccasion(e.target.value));
-["recipient","sender","message","fontSize","fontColor","bgDim","bgBlur","photoZoom","photoX","photoY"].forEach(id=>
+["recipient","sender","message","fontSize","fontColor","bgDim","bgBlur","panelAlpha","photoZoom","photoX","photoY"].forEach(id=>
  $(id).addEventListener("input",draw));
 
 // drag photo to reposition (frame mode)
@@ -2001,6 +2019,233 @@ $("videoDlBtn").onclick=()=>{
  toast("Video download စတင်ပါပြီ");
 };
 
+// ===== Animated GIF export (4s loop, own encoder, no external library) =====
+// GIF-ENCODER-BEGIN
+// Median-cut palette (255 colours + 1 transparent index) and GIF LZW,
+// written for this app. No third-party code, no CDN.
+function gifBuildPaletteAndLUT(rgba){
+ // histogram in 5-bit-per-channel space, sampled for speed
+ const hist=new Map();
+ for(let i=0;i<rgba.length;i+=4*3){
+  const r=rgba[i],g=rgba[i+1],b=rgba[i+2];
+  const key=((r>>3)<<10)|((g>>3)<<5)|(b>>3);
+  let e=hist.get(key);
+  if(!e){e=[0,0,0,0];hist.set(key,e);}
+  e[0]++;e[1]+=r;e[2]+=g;e[3]+=b;
+ }
+ let colors=[];
+ hist.forEach(e=>colors.push({r:e[1]/e[0],g:e[2]/e[0],b:e[3]/e[0],n:e[0]}));
+ if(!colors.length)colors=[{r:0,g:0,b:0,n:1}];
+ const boxOf=list=>{
+  let r0=255,r1=0,g0=255,g1=0,b0=255,b1=0,n=0;
+  for(const c of list){if(c.r<r0)r0=c.r;if(c.r>r1)r1=c.r;if(c.g<g0)g0=c.g;if(c.g>g1)g1=c.g;if(c.b<b0)b0=c.b;if(c.b>b1)b1=c.b;n+=c.n;}
+  return{list:list,n:n,range:Math.max(r1-r0,g1-g0,b1-b0),dr:r1-r0,dg:g1-g0,db:b1-b0};
+ };
+ let boxes=[boxOf(colors)];
+ while(boxes.length<255){
+  // split the box with the largest (range x population) score
+  let bi=-1,bs=-1;
+  for(let i=0;i<boxes.length;i++){
+   if(boxes[i].list.length<2||boxes[i].range<=0)continue;
+   const sc=boxes[i].range*Math.sqrt(boxes[i].n);
+   if(sc>bs){bs=sc;bi=i;}
+  }
+  if(bi<0)break;
+  const box=boxes.splice(bi,1)[0];
+  const ch=(box.dr>=box.dg&&box.dr>=box.db)?"r":(box.dg>=box.db?"g":"b");
+  box.list.sort((a,b)=>a[ch]-b[ch]);
+  let acc=0,cut=box.list.length-1;
+  for(let i=0;i<box.list.length;i++){acc+=box.list[i].n;if(acc>=box.n/2){cut=Math.max(1,Math.min(i+1,box.list.length-1));break;}}
+  boxes.push(boxOf(box.list.slice(0,cut)),boxOf(box.list.slice(cut)));
+ }
+ // palette[0] is the transparent index; real colours are 1..255
+ const palette=[[0,0,0]];
+ for(const box of boxes){
+  let r=0,g=0,b=0;
+  for(const c of box.list){r+=c.r*c.n;g+=c.g*c.n;b+=c.b*c.n;}
+  palette.push([Math.round(r/box.n),Math.round(g/box.n),Math.round(b/box.n)]);
+ }
+ while(palette.length<256)palette.push([0,0,0]);
+ // 15-bit lookup table: nearest palette colour (weighted distance)
+ const lut=new Uint8Array(32768);
+ for(let i=0;i<32768;i++){
+  const r=((i>>10)&31)*255/31,g=((i>>5)&31)*255/31,b=(i&31)*255/31;
+  let best=1,bd=Infinity;
+  for(let j=1;j<palette.length;j++){
+   const dr=r-palette[j][0],dg=g-palette[j][1],db=b-palette[j][2];
+   const d=dr*dr*3+dg*dg*4+db*db*2;
+   if(d<bd){bd=d;best=j;if(d===0)break;}
+  }
+  lut[i]=best;
+ }
+ return{palette:palette,lut:lut};
+}
+function gifLzwEncode(indices){
+ const out=[];let bitBuf=0,bitCnt=0;
+ const CLEAR=256,EOI=257;
+ let codeSize=9,nextCode=258;
+ // dictionary as a flat array indexed by (prefix<<8)|pixel: much faster
+ // than a Map on phones; -1 means "not in dictionary"
+ let dict=new Int32Array(1<<20).fill(-1);
+ const emit=code=>{
+  bitBuf|=code<<bitCnt;bitCnt+=codeSize;
+  while(bitCnt>=8){out.push(bitBuf&255);bitBuf>>=8;bitCnt-=8;}
+ };
+ emit(CLEAR);
+ let prev=indices[0];
+ for(let i=1;i<indices.length;i++){
+  const k=indices[i],key=(prev<<8)|k;
+  const hit=dict[key];
+  if(hit>=0){prev=hit;continue;}
+  emit(prev);
+  if(nextCode<4096){
+   dict[key]=nextCode;nextCode++;
+   if(nextCode>(1<<codeSize)&&codeSize<12)codeSize++;
+  }else{
+   emit(CLEAR);dict.fill(-1);codeSize=9;nextCode=258;
+  }
+  prev=k;
+ }
+ emit(prev);emit(EOI);
+ if(bitCnt>0)out.push(bitBuf&255);
+ return out;
+}
+function gifHeaderBytes(w,h,palette){
+ const b=[];
+ const pushStr=s=>{for(let i=0;i<s.length;i++)b.push(s.charCodeAt(i));};
+ pushStr("GIF89a");
+ b.push(w&255,(w>>8)&255,h&255,(h>>8)&255,0xF7,0,0);
+ for(let i=0;i<256;i++)b.push(palette[i][0],palette[i][1],palette[i][2]);
+ // NETSCAPE2.0 looping extension: loop forever
+ b.push(0x21,0xFF,11);pushStr("NETSCAPE2.0");b.push(3,1,0,0,0);
+ return b;
+}
+function gifFrameBytes(indices,w,h,delayCs,transparent){
+ const b=[0x21,0xF9,4,transparent?0x05:0x04,delayCs&255,(delayCs>>8)&255,0,0,
+  0x2C,0,0,0,0,w&255,(w>>8)&255,h&255,(h>>8)&255,0,8];
+ const data=gifLzwEncode(indices);
+ for(let i=0;i<data.length;i+=255){
+  const n=Math.min(255,data.length-i);
+  b.push(n);
+  for(let j=0;j<n;j++)b.push(data[i+j]);
+ }
+ b.push(0);
+ return b;
+}
+// GIF-ENCODER-END
+
+let gifBusy=false;
+let lastGifURL=null,lastGifName="greeting-card.gif";
+function gifSetProgress(pct,label){
+ const w1=$("gifProgressWrap"),b1=$("gifProgressBar");
+ const w2=$("wizGifProgressWrap"),b2=$("wizGifProgressBar"),n2=$("wizGifNote");
+ if(w1)w1.style.display=pct===null?"none":"block";
+ if(w2)w2.style.display=pct===null?"none":"block";
+ if(pct!==null){
+  if(b1)b1.style.width=pct+"%";
+  if(b2)b2.style.width=pct+"%";
+  if(n2){n2.style.display="block";n2.textContent=label||"";}
+ }
+}
+async function exportAnimatedGif(){
+ if(gifBusy)return;
+ if(videoBusy){toast("Video ထုတ်နေတုန်း ခဏ စောင့်ပါ");return;}
+ const btn=$("gifBtn"),wizBtn=$("wizGifBtn"),note=$("gifNote");
+ const origLabel=btn.textContent,origWizLabel=wizBtn?wizBtn.textContent:"";
+ gifBusy=true;btn.disabled=true;if(wizBtn)wizBtn.disabled=true;
+ const setLabel=t=>{btn.textContent=t;if(wizBtn)wizBtn.textContent=t;};
+ try{
+  setLabel("🖼️ GIF ထုတ်နေပါတယ်… ၀%");
+  gifSetProgress(2,"GIF ထုတ်နေပါတယ်… ၀%");
+  await ensureFonts();draw();
+  // snapshot of the finished static card (same as video export)
+  const snap=document.createElement("canvas");snap.width=W;snap.height=H;
+  snap.getContext("2d").drawImage(canvas,0,0);
+  // GIF size: keep aspect of the chosen card size, cap for file size/speed
+  const scale=Math.min(540/W,800/H);
+  const gw=Math.max(2,Math.round(W*scale)),gh=Math.max(2,Math.round(H*scale));
+  const rec=document.createElement("canvas");rec.width=gw;rec.height=gh;
+  const c2=rec.getContext("2d",{willReadFrequently:true});
+  const theme=state.mode==="frame"?FRAMES[state.frame]:THEMES[state.theme];
+  const deco=theme.deco||"stars";
+  const P=makeParticles(deco,theme),bursts=[];
+  const FRAMES=40,FPS=10,DELAY_CS=10; // 4 seconds, loops
+  const renderFrame=f=>{
+   const t=f/FPS;
+   c2.setTransform(1,0,0,1,0,0);
+   c2.clearRect(0,0,gw,gh);
+   c2.setTransform(gw/W,0,0,gh/H,0,0);
+   c2.drawImage(snap,0,0);
+   drawEffect(c2,deco,theme,P,t,1/FPS,bursts);
+   c2.setTransform(1,0,0,1,0,0);
+   return c2.getImageData(0,0,gw,gh).data;
+  };
+  // first frame decides the colour palette
+  const first=renderFrame(0);
+  gifSetProgress(6,"GIF အရောင် စီစဉ်နေပါတယ်…");
+  await new Promise(r=>setTimeout(r,0));
+  const built=gifBuildPaletteAndLUT(first);
+  const palette=built.palette,lut=built.lut;
+  const chunks=[new Uint8Array(gifHeaderBytes(gw,gh,palette))];
+  let prevRGBA=null;
+  for(let f=0;f<FRAMES;f++){
+   const rgba=f===0?first:renderFrame(f);
+   const indices=new Uint8Array(gw*gh);
+   if(f===0){
+    for(let i=0,p=0;i<rgba.length;i+=4,p++)
+     indices[p]=lut[((rgba[i]>>3)<<10)|((rgba[i+1]>>3)<<5)|(rgba[i+2]>>3)];
+   }else{
+    // unchanged pixels become transparent (index 0): much smaller file
+    for(let i=0,p=0;i<rgba.length;i+=4,p++){
+     if(rgba[i]===prevRGBA[i]&&rgba[i+1]===prevRGBA[i+1]&&rgba[i+2]===prevRGBA[i+2])
+      indices[p]=0;
+     else
+      indices[p]=lut[((rgba[i]>>3)<<10)|((rgba[i+1]>>3)<<5)|(rgba[i+2]>>3)];
+    }
+   }
+   prevRGBA=new Uint8ClampedArray(rgba);
+   chunks.push(new Uint8Array(gifFrameBytes(indices,gw,gh,DELAY_CS,f>0)));
+   const pct=Math.round(6+92*(f+1)/FRAMES);
+   setLabel("🖼️ GIF ထုတ်နေပါတယ်… "+mmNum(pct)+"%");
+   gifSetProgress(pct,"GIF ထုတ်နေပါတယ်… "+mmNum(pct)+"% ("+mmNum(f+1)+"/"+mmNum(FRAMES)+" ပုံ)");
+   await new Promise(r=>setTimeout(r,0)); // let progress paint
+  }
+  chunks.push(new Uint8Array([0x3B]));
+  const blob=new Blob(chunks,{type:"image/gif"});
+  if(lastGifURL)URL.revokeObjectURL(lastGifURL);
+  lastGifURL=URL.createObjectURL(blob);
+  lastGifName=exportName("gif");
+  const box=$("gifPreviewBox"),img=$("gifPreview");
+  img.src=lastGifURL;
+  box.style.display="block";
+  const mb=(blob.size/1048576).toFixed(1);
+  $("gifDlBtn").textContent="⬇️ GIF Download ဆွဲရန် ("+mb+" MB)";
+  const msg="GIF ထုတ်ပြီးပါပြီ — "+mmNum(gw)+"×"+mmNum(gh)+"၊ ၄ စက္ကန့် လည်ပတ်နေမည်၊ ဖိုင် "+mb+" MB။ အောက်က preview မှာ ကြည့်ပြီး Download ခလုတ်နှိပ်ပြီး သိမ်းပါ။ Messenger / Viber / Telegram တွင် ပုံကဲ့သို့ ပို့နိုင်ပါသည်။";
+  note.textContent=msg;
+  const n2=$("wizGifNote");
+  if(n2){n2.style.display="block";n2.textContent=msg;}
+  toast("GIF ထုတ်ပြီးပါပြီ — အောက်မှာ ကြည့်နိုင်ပါသည်");
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(e){
+  toast("GIF ထုတ်ရာတွင် အမှား ဖြစ်သွားပါသည်");
+  note.textContent="GIF ထုတ်ရာတွင် အမှား ဖြစ်သွားပါသည်။ ထပ်စမ်းကြည့်ပါ။ PNG/JPG ပုံနှင့် Animated Video တော့ ထုတ်နိုင်ပါသည်။";
+ }finally{
+  gifSetProgress(null);
+  btn.disabled=false;btn.textContent=origLabel;
+  if(wizBtn){wizBtn.disabled=false;wizBtn.textContent=origWizLabel;}
+  gifBusy=false;
+  draw(); // restore normal static preview
+ }
+}
+$("gifBtn").onclick=exportAnimatedGif;
+$("gifDlBtn").onclick=()=>{
+ if(!lastGifURL){toast("GIF အရင် ထုတ်ပေးပါ");return;}
+ const a=document.createElement("a");
+ a.download=lastGifName;
+ a.href=lastGifURL;a.click();
+ toast("GIF download စတင်ပါပြီ");
+};
+
 
 // ===== Easy Wizard mode (same state as advanced editor) =====
 const WIZ_TITLES=["အခါရွေးရန်","စာရွေးရန်","နာမည်များ","ပုံစံရွေးရန်","ဓာတ်ပုံ","အရွယ်အစား","ပြီးပါပြီ"];
@@ -2140,7 +2385,7 @@ function syncWizard(){
  const mirror=(wizId,advId)=>{const w=$(wizId),a=$(advId);
   if(document.activeElement!==w&&w.value!==a.value)w.value=a.value;};
  mirror("wizRecipient","recipient");mirror("wizSender","sender");mirror("wizMessage","message");
- mirror("wizBgDim","bgDim");mirror("wizBgBlur","bgBlur");
+ mirror("wizBgDim","bgDim");mirror("wizBgBlur","bgBlur");mirror("wizPanelAlpha","panelAlpha");
  mirror("wizPhotoZoom","photoZoom");mirror("wizPhotoX","photoX");mirror("wizPhotoY","photoY");
  mirror("wizFontSize","fontSize");mirror("wizFontColor","fontColor");
  if(wizStep===WIZ_TITLES.length-1)buildWizSummary();
@@ -2158,7 +2403,7 @@ function buildWizard(){
  const bindText=(wizId,advId)=>{$(wizId).addEventListener("input",e=>{$(advId).value=e.target.value;draw();});};
  bindText("wizRecipient","recipient");bindText("wizSender","sender");bindText("wizMessage","message");
  const bindRange=(wizId,advId)=>{$(wizId).addEventListener("input",e=>{$(advId).value=e.target.value;draw();});};
- bindRange("wizBgDim","bgDim");bindRange("wizBgBlur","bgBlur");
+ bindRange("wizBgDim","bgDim");bindRange("wizBgBlur","bgBlur");bindRange("wizPanelAlpha","panelAlpha");
  bindRange("wizPhotoZoom","photoZoom");bindRange("wizPhotoX","photoX");bindRange("wizPhotoY","photoY");
  bindRange("wizFontSize","fontSize");bindRange("wizFontColor","fontColor");
  $("wizModeCard").onclick=()=>setMode("card");
@@ -2177,6 +2422,7 @@ function buildWizard(){
  $("wizPngBtn").onclick=()=>$("downloadBtn").click();
  $("wizJpgBtn").onclick=()=>$("jpgBtn").click();
  $("wizVideoBtn").onclick=()=>$("videoBtn").click();
+ $("wizGifBtn").onclick=()=>$("gifBtn").click();
  $("wizShareBtn").onclick=()=>$("shareBtn").click();
  $("wizLinkBtn").onclick=()=>{$("linkBtn").click();
   const lb=$("linkBox");if(lb&&lb.scrollIntoView)lb.scrollIntoView({behavior:"smooth",block:"center"});};
