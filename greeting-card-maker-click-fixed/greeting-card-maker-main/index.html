@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>နှုတ်ခွန်းဆက် Card Maker — TIP LAB mm</title>
+<meta name="description" content="နှစ်သစ်ကူး၊ ခရစ္စမတ်၊ သင်္ကြန်၊ သီတင်းကျွတ်၊ မွေးနေ့ နှုတ်ခွန်းဆက် card များကို အခမဲ့ ကိုယ်တိုင် လုပ်နိုင်ပါသည်။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pyidaungsu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0b1e3a;--gold:#d4af37;--gold2:#f5d76e;--accent:#d4af37;--accent2:#f5d76e;--bg:#0e1626;--card:#16233c;--text:#f2f4f8;--muted:#a9b6cc;--line:#2a3c5e}
+body{font-family:"Pyidaungsu","Myanmar Text","Noto Sans Myanmar",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+header{background:radial-gradient(circle at 50% -40%,rgba(255,255,255,.14),transparent 55%),linear-gradient(135deg,var(--navy),#17325e);padding:22px 16px;text-align:center;border-bottom:3px solid var(--accent);transition:border-color .35s}
+header h1{font-size:27px;color:var(--accent2);text-shadow:0 2px 14px rgba(0,0,0,.45);transition:color .35s}
+header p{color:var(--muted);font-size:15px}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:900px){main{grid-template-columns:1fr 420px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{font-size:18px;color:var(--accent2);margin-bottom:12px;transition:color .35s}
+label{display:block;font-size:15px;margin:12px 0 5px;color:var(--muted)}
+input[type=text],textarea,select{width:100%;padding:12px;font-size:16px;font-family:inherit;border-radius:10px;border:1px solid var(--line);background:#0d1830;color:var(--text)}
+textarea{min-height:96px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--accent);height:36px}
+input[type=color]{width:64px;height:44px;border:1px solid var(--line);border-radius:8px;background:#0d1830;padding:2px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.themeGroup{grid-column:1/-1;font-weight:700;font-size:14px;color:var(--accent2);padding:10px 2px 2px;border-bottom:1px solid #ffffff26;margin-top:4px}
+.theme{height:78px;border-radius:12px;border:3px solid transparent;cursor:pointer;position:relative;transition:transform .15s,border-color .2s,box-shadow .15s}
+.theme:hover{transform:translateY(-2px)}
+.theme span{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 3px #000}
+.theme.sel{border-color:var(--accent2);transform:scale(1.04);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.theme.sel::after{content:"✓";position:absolute;top:4px;right:4px;width:21px;height:21px;border-radius:50%;background:var(--accent);color:#1a1405;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5);z-index:2}
+.btn{display:block;width:100%;padding:15px;margin-top:12px;font-size:17px;font-family:inherit;font-weight:700;border:none;border-radius:12px;cursor:pointer;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#1a1405;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:filter .15s,transform .1s,background .35s}
+.btn:hover{filter:brightness(1.07)}
+.btn.secondary{background:#22355a;color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.secondary:hover{border-color:var(--accent)}
+.btn:active{transform:scale(.99)}
+.previewWrap{text-align:center}
+canvas#card{width:100%;max-width:400px;height:auto;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.55);touch-action:none;cursor:grab}
+canvas#card:active{cursor:grabbing}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+#linkBox{display:none;margin-top:12px}
+footer{text-align:center;padding:20px 14px;color:var(--muted);font-size:14px}
+footer a{color:var(--accent2)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d3a24;color:#dff5e2;padding:12px 20px;border-radius:10px;display:none;z-index:9;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.modeRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.modeBtn{padding:15px 8px;font-size:17px;font-family:inherit;font-weight:700;border-radius:12px;cursor:pointer;background:#22355a;color:var(--text);border:2px solid var(--line)}
+.modeBtn.sel{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#1a1405;border-color:var(--accent2)}
+.presetRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.presetBtn{position:relative;z-index:3;pointer-events:auto;touch-action:manipulation;padding:11px 9px;font-size:13.5px;font-family:inherit;line-height:1.45;text-align:left;border-radius:10px;cursor:pointer;background:#0d1830;color:var(--text);border:1px solid var(--line)}
+.presetBtn:hover{border-color:var(--accent)}
+.presetBtn{white-space:pre-line}
+.presetBtn.sel{border-color:var(--accent2);background:#22355a;box-shadow:inset 0 0 0 1px var(--accent2)}
+.langRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+.langRow .modeBtn{padding:12px 4px;font-size:16px;min-height:52px}
+.sizeRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sizeBtn{padding:12px 4px;font-size:15px;font-family:inherit;font-weight:700;border-radius:10px;cursor:pointer;background:#22355a;color:var(--text);border:2px solid var(--line)}
+.sizeBtn.sel{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#1a1405;border-color:var(--accent2)}
+.actionGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.actionGrid .btn{margin-top:0}
+.shareRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.shareRow a{display:block;text-align:center;padding:12px 4px;font-size:15px;font-weight:700;border-radius:10px;text-decoration:none;color:#fff}
+.shareRow a.messenger{background:#0084ff}.shareRow a.viber{background:#7360f2}.shareRow a.telegram{background:#229ed9}
+@media(min-width:900px){.previewWrap{position:sticky;top:16px;align-self:start}}
+@media(max-width:899px){
+ main{display:flex;flex-direction:column}
+ /* Preview is NOT sticky on mobile and stays after all edit sections,
+    so it never covers the screen while editing (owner feedback). */
+ .previewWrap{position:static;padding:16px}
+ canvas#card{width:100%;max-width:400px}
+ .actionGrid{gap:8px;margin-top:8px}
+ .actionGrid .btn{padding:11px 4px;font-size:14.5px}
+ .viewOnly .previewWrap{position:static}
+ .viewOnly canvas#card{max-height:none;width:100%}
+}
+.viewOnly .editor{display:none}
+.viewOnly main{grid-template-columns:1fr;max-width:520px}
+
+/* Easy Wizard mode */
+.uiToggleWrap{max-width:1100px;margin:14px auto 0;padding:0 16px}
+.uiToggle{margin-bottom:0}
+.uiToggle .modeBtn{min-height:56px;font-size:18px}
+body.wizardMode .editor{display:none}
+body.advancedMode .wizard{display:none}
+/* Wizard: preview (with download/share/animated) only at final step 7.
+   Steps 1-6 show no preview at all, on phone or desktop.
+   Canvas stays in DOM (display:none) so draw/export keep working. */
+body.wizardMode:not(.wizFinal):not(.viewOnly) .previewWrap{display:none}
+body.viewOnly .previewWrap{display:block;position:static}
+.viewOnly .wizard,.viewOnly .uiToggleWrap{display:none}
+.wizProgress{height:12px;border-radius:8px;background:#0d1830;border:1px solid var(--line);overflow:hidden;margin:8px 0 6px}
+.wizProgressBar{height:100%;width:14.28%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.wizStepLabel{font-size:15px;color:var(--muted);margin-bottom:12px}
+.wizStep{display:none}
+.wizStep.on{display:block}
+.wizStep h2{font-size:21px}
+.wizOcc{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.wizOccBtn{min-height:64px;padding:12px 8px;font-size:16.5px;font-family:inherit;font-weight:700;line-height:1.4;border-radius:12px;cursor:pointer;background:#22355a;color:var(--text);border:2px solid var(--line)}
+.wizOccBtn.sel{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#1a1405;border-color:var(--accent2)}
+.wizNav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.wizNav .btn{margin-top:0;min-height:56px;font-size:17px}
+.wizNav .btn:disabled{opacity:.4;cursor:default}
+.wizSkip{grid-column:1/-1}
+.wizard .modeBtn,.wizard .sizeBtn{min-height:64px}
+.wizard .presetBtn{min-height:56px;font-size:14.5px}
+.wizard .presetBtn.sel{border-color:var(--accent2);background:#22355a;box-shadow:inset 0 0 0 1px var(--accent2)}
+.wizActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.wizActions .btn{margin-top:0;min-height:56px}
+.wizActions .wide{grid-column:1/-1}
+.wizChips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wizChip{min-height:48px;padding:9px 14px;font-size:14.5px;font-family:inherit;border-radius:24px;cursor:pointer;background:#0d1830;color:var(--text);border:1px solid var(--line)}
+.wizChip:hover{border-color:var(--accent)}
+.wizard input[type=file]{width:100%;padding:14px;font-size:16px;font-family:inherit;border-radius:10px;border:1px solid var(--line);background:#0d1830;color:var(--text)}
+@media(max-width:560px){.wizOcc{grid-template-columns:1fr 1fr}.wizard .themes{grid-template-columns:repeat(3,1fr)}}
+
+</style>
+</head>
+<body class="wizardMode">
+<header>
+<h1>🎉 နှုတ်ခွန်းဆက် Card Maker</h1>
+<p>နှစ်သစ်ကူး · ခရစ္စမတ် · သင်္ကြန် · သီတင်းကျွတ် · မွေးနေ့ — အခမဲ့ ကိုယ်တိုင် လုပ်ပါ</p>
+</header>
+<div class="uiToggleWrap">
+<div class="modeRow uiToggle" role="tablist" aria-label="လုပ်နည်း ရွေးပါ">
+<button type="button" class="modeBtn sel" id="uiWizardBtn">✨ အလွယ်လုပ်ရန်</button>
+<button type="button" class="modeBtn" id="uiAdvancedBtn">🛠️ အသေးစိတ် ပြင်ရန်</button>
+</div>
+</div>
+<main>
+<section class="panel wizard" id="wizardPanel" aria-label="အလွယ်လုပ်ရန်">
+<div class="wizProgress"><div class="wizProgressBar" id="wizProgressBar"></div></div>
+<p class="wizStepLabel" id="wizStepLabel">အဆင့် ၁ / ၇</p>
+
+<div class="wizStep on" data-step="0">
+<h2>🎉 အခါ ရွေးပါ</h2>
+<p class="note" style="margin:0 0 12px">ဘယ်အခါအတွက် card လုပ်မှာလဲ ရွေးပါ။ ရွေးလိုက်ရင် နောက်အဆင့်ကို သွားပါမည်။</p>
+<div class="wizOcc" id="wizOccasions"></div>
+</div>
+
+<div class="wizStep" data-step="1">
+<h2>💌 စာ ရွေးပါ</h2>
+<p class="note" style="margin:0 0 4px">အသင့်သုံး ဆုတောင်းစာ တစ်ခုရွေးပါ၊ သို့မဟုတ် အောက်မှာ ကိုယ်ပိုင်စာ ရေးပါ။</p>
+<label>ဆုတောင်းစာ ဘာသာစကား ရွေးပါ</label>
+<div class="langRow" role="group" aria-label="ဆုတောင်းစာ ဘာသာစကား">
+<button type="button" class="modeBtn sel" id="wizLangMy">မြန်မာ</button>
+<button type="button" class="modeBtn" id="wizLangEn">English</button>
+<button type="button" class="modeBtn" id="wizLangBoth">နှစ်မျိုး</button>
+</div>
+<p class="note" style="margin:0 0 4px">“နှစ်မျိုး” ရွေးလျှင် မြန်မာစာအောက်မှာ English စာပါ ပါလာပါမည်။</p>
+<div class="presetRow" id="wizPresets" style="grid-template-columns:1fr"></div>
+<label for="wizMessage">ဆုတောင်းစာ (ကိုယ်တိုင် ပြင်နိုင်သည်)</label>
+<textarea id="wizMessage" maxlength="600"></textarea>
+</div>
+
+<div class="wizStep" data-step="2">
+<h2>✍️ နာမည်များ ဖြည့်ပါ</h2>
+<p class="note" style="margin:0 0 4px">မဖြည့်လည်း ရပါတယ် — ကျော်သွားနိုင်ပါတယ်။</p>
+<label for="wizRecipient">လက်ခံမည့်သူ အမည် (မထည့်လည်း ရသည်)</label>
+<input type="text" id="wizRecipient" maxlength="60" placeholder="ဥပမာ — ချစ်ခင်ရသော မိသားစုဝင်များ">
+<label for="wizSender">ပို့မည့်သူ အမည်</label>
+<input type="text" id="wizSender" maxlength="60" placeholder="ဥပမာ — TIP Lab_mm">
+</div>
+
+<div class="wizStep" data-step="3">
+<h2>🎨 ပုံစံ ရွေးပါ</h2>
+<div class="modeRow">
+<button type="button" class="modeBtn sel" id="wizModeCard">💌 Card ပုံစံ</button>
+<button type="button" class="modeBtn" id="wizModeFrame">🖼️ Frame ပုံစံ (ဓာတ်ပုံ ဘောင်)</button>
+</div>
+<button type="button" class="btn secondary" id="wizRandomBtn">🎲 ကျပန်း Design ရွေးပေးပါ</button>
+<div id="wizFrameWrap" style="display:none">
+<label>Frame design ရွေးပါ</label>
+<div class="themes" id="wizFrames" style="grid-template-columns:repeat(3,1fr)"></div>
+</div>
+<label>Design အရောင် ရွေးပါ</label>
+<div class="themes" id="wizThemes"></div>
+<label>နောက်ခံပုံ ရွေးပါ</label>
+<div class="themes" id="wizBgs"></div>
+<div class="row">
+<div style="flex:1"><label for="wizBgDim">နောက်ခံ အမှောင်</label>
+<input type="range" id="wizBgDim" min="0" max="100" value="70"></div>
+<div style="flex:1"><label for="wizBgBlur">နောက်ခံ မှုန်ဝါးမှု (Blur)</label>
+<input type="range" id="wizBgBlur" min="0" max="20" value="8"></div>
+</div>
+</div>
+
+<div class="wizStep" data-step="4">
+<h2>📷 ဓာတ်ပုံ ထည့်ပါ</h2>
+<p class="note" style="margin:0 0 4px">မထည့်လည်း ရပါတယ် — ကျော်သွားနိုင်ပါတယ်။ Frame ပုံစံမှာ ဓာတ်ပုံက ဘောင်အလယ်မှာ အကြီးကြီး ပေါ်ပါမည်။</p>
+<label for="wizPhoto">ပုံ ထည့်ရန်</label>
+<input type="file" id="wizPhoto" accept="image/*">
+<button type="button" class="btn secondary" id="wizPhotoRemove" style="display:none">🗑️ ပုံ ဖယ်ရှားရန်</button>
+<label for="wizPhotoZoom">ပုံ အကြီးအသေး (Frame ပုံစံအတွက်)</label>
+<input type="range" id="wizPhotoZoom" min="100" max="300" value="115">
+<div class="row">
+<div style="flex:1"><label for="wizPhotoX">ပုံ ဘယ်/ညာ ရွှေ့ရန်</label>
+<input type="range" id="wizPhotoX" min="-50" max="50" value="0"></div>
+<div style="flex:1"><label for="wizPhotoY">ပုံ အပေါ်/အောက် ရွှေ့ရန်</label>
+<input type="range" id="wizPhotoY" min="-50" max="50" value="0"></div>
+</div>
+<div class="row">
+<div style="flex:1"><label for="wizFontSize">စာလုံး အရွယ်အစား</label>
+<input type="range" id="wizFontSize" min="70" max="140" value="100"></div>
+<div><label for="wizFontColor">စာလုံး အရောင်</label>
+<input type="color" id="wizFontColor" value="#ffffff"></div>
+</div>
+</div>
+
+<div class="wizStep" data-step="5">
+<h2>📐 အရွယ်အစား ရွေးပါ</h2>
+<div class="sizeRow">
+<button type="button" class="sizeBtn sel" id="wizSize45">4:5<br><small>1080×1350</small></button>
+<button type="button" class="sizeBtn" id="wizSize11">1:1<br><small>1080×1080</small></button>
+<button type="button" class="sizeBtn" id="wizSize916">9:16<br><small>1080×1920</small></button>
+</div>
+<p class="note">4:5 သည် Facebook/TikTok post အတွက်၊ 1:1 သည် profile/post အတွက်၊ 9:16 သည် story/Reels အတွက် သင့်တော်ပါသည်။</p>
+</div>
+
+<div class="wizStep" data-step="6">
+<h2>✅ ပြီးပါပြီ — ပို့လိုက်ပါ</h2>
+<p class="note" style="margin:0">အောက်မှာ card ပုံကို ကြည့်ပါ။ ပြင်ချင်တာရှိရင် အောက်က အချက်ကို နှိပ်ပြီး ပြန်ပြင်နိုင်ပါတယ်။</p>
+<div class="wizChips" id="wizSummary"></div>
+<div class="wizActions">
+<button type="button" class="btn" id="wizPngBtn">⬇️ PNG Download</button>
+<button type="button" class="btn" id="wizJpgBtn">⬇️ JPG Download</button>
+<button type="button" class="btn wide" id="wizVideoBtn">🎬 Animated Video ထုတ်ရန် (၆ စက္ကန့်)</button>
+<button type="button" class="btn secondary" id="wizShareBtn">📤 Share လုပ်ရန်</button>
+<button type="button" class="btn secondary" id="wizLinkBtn">🔗 နာမည်ပါ Link</button>
+</div>
+<p class="note">နာမည်ပါ Link ကို နှိပ်ရင် link နဲ့ Messenger/Viber/Telegram ခလုတ်တွေ အောက်က preview မှာ ပေါ်လာပါမည်။</p>
+<button type="button" class="btn secondary" id="wizResetBtn">↺ အစကနေ ပြန်စရန် (Reset)</button>
+</div>
+
+<div class="wizNav">
+<button type="button" class="btn secondary" id="wizBackBtn">⬅️ နောက်သို့</button>
+<button type="button" class="btn" id="wizNextBtn">ရှေ့သို့ ➡️</button>
+<button type="button" class="btn secondary wizSkip" id="wizSkipBtn" style="display:none">ကျော်သွားမည် ⏭️</button>
+</div>
+</section>
+
+<section class="panel editor" aria-label="ပြင်ဆင်ရန်">
+<h2>ပုံစံ ရွေးပါ</h2>
+<div class="modeRow">
+<button type="button" class="modeBtn sel" id="modeCard">💌 Card ပုံစံ</button>
+<button type="button" class="modeBtn" id="modeFrame">🖼️ Frame ပုံစံ (ဓာတ်ပုံ ဘောင်)</button>
+</div>
+<p class="note">Frame ပုံစံမှာ သင့်ဓာတ်ပုံက ဘောင်အလယ်မှာ အကြီးကြီး ပေါ်ပါမည်။</p>
+<button type="button" class="btn secondary" id="randomBtn">🎲 ကျပန်း Design ရွေးပေးပါ</button>
+<label>ပုံ အရွယ်အစား ရွေးပါ</label>
+<div class="sizeRow">
+<button type="button" class="sizeBtn sel" id="size45">4:5<br><small>1080×1350</small></button>
+<button type="button" class="sizeBtn" id="size11">1:1<br><small>1080×1080</small></button>
+<button type="button" class="sizeBtn" id="size916">9:16<br><small>1080×1920</small></button>
+</div>
+<p class="note">4:5 သည် Facebook/TikTok post အတွက်၊ 1:1 သည် profile/post အတွက်၊ 9:16 သည် story အတွက် သင့်တော်ပါသည်။</p>
+<div id="frameBox" style="display:none">
+<label>Frame design ရွေးပါ</label>
+<div class="themes" id="frames" style="grid-template-columns:repeat(3,1fr)"></div>
+</div>
+<h2 style="margin-top:20px">၁။ အချက်အလက် ဖြည့်ပါ</h2>
+<label for="recipient">လက်ခံမည့်သူ အမည် (မထည့်လည်း ရသည်)</label>
+<input type="text" id="recipient" maxlength="60" placeholder="ဥပမာ — ချစ်ခင်ရသော မိသားစုဝင်များ">
+<label for="sender">ပို့မည့်သူ အမည်</label>
+<input type="text" id="sender" maxlength="60" placeholder="ဥပမာ — TIP Lab_mm">
+<label for="occasion">အခါအခွင့် ရွေးပါ</label>
+<select id="occasion">
+<option value="newyear">🎆 နှစ်သစ်ကူး ၂၀၂၇</option>
+<option value="christmas">🎄 ခရစ္စမတ်</option>
+<option value="thingyan">💦 သင်္ကြန်</option>
+<option value="birthday">🎂 မွေးနေ့</option>
+<option value="thadingyut">🪔 သီတင်းကျွတ်</option>
+<option value="waso">🪷 ဝါဆိုလပြည့် / ဝါဝင်</option>
+<option value="kathina">🙏 ကထိန်</option>
+<option value="mothersday">🌷 အမေများနေ့</option>
+<option value="tazaungdaing">🏮 တန်ဆောင်တိုင်</option>
+<option value="eid">🌙 Eid</option>
+<option value="deepavali">🪔 ဒီပါဝလီ</option>
+<option value="teachersday">📚 အာစရိယပူဇော်ပွဲ</option>
+<option value="fathersday">👨 အဖေများနေ့</option>
+<option value="anniversary">💍 နှစ်ပတ်လည်</option>
+<option value="congrats">🎉 ဂုဏ်ပြုလွှာ</option>
+<option value="getwell">🌿 ကျန်းမာပါစေ</option>
+<option value="thankyou">💌 ကျေးဇူးတင်လွှာ</option>
+<option value="goodmorning">🌅 မင်္ဂလာနံနက်ခင်းပါ</option>
+<option value="goodnight">🌌 မင်္ဂလာညချမ်းပါ</option>
+<option value="general">💐 အထွေထွေ ဆုတောင်း</option>
+</select>
+<label>ဆုတောင်းစာ ဘာသာစကား ရွေးပါ</label>
+<div class="langRow" role="group" aria-label="ဆုတောင်းစာ ဘာသာစကား">
+<button type="button" class="modeBtn sel" id="langMy">မြန်မာ</button>
+<button type="button" class="modeBtn" id="langEn">English</button>
+<button type="button" class="modeBtn" id="langBoth">နှစ်မျိုး</button>
+</div>
+<p class="note" style="margin:0 0 4px">“နှစ်မျိုး” ရွေးလျှင် မြန်မာစာအောက်မှာ English စာပါ ပါလာပါမည်။ ခေါင်းစဉ်ကတော့ အရင်အတိုင်းပဲ ဖြစ်သည်။</p>
+<label>အသင့်သုံး ဆုတောင်းစာ ရွေးပါ (ရွေးပြီး ကိုယ်တိုင် ပြင်နိုင်သည်)</label>
+<div class="presetRow" id="presets"></div>
+<label for="message">ဆုတောင်းစာ (ကိုယ်တိုင် ပြင်နိုင်သည်)</label>
+<textarea id="message" maxlength="600"></textarea>
+
+<h2 style="margin-top:20px">၂။ နောက်ခံပုံ ရွေးပါ</h2>
+<div class="themes" id="bgs"></div>
+<p class="note">နောက်ခံပုံများသည် Pexels free licence ပုံများနှင့် Watson ထုတ်လုပ်သော မူရင်းပုံများ ဖြစ်သည် (အသေးစိတ် SOURCES.md)။</p>
+<div class="row">
+<div style="flex:1"><label for="bgDim">နောက်ခံ အမှောင် (စာဖတ်ရလွယ်အောင်)</label>
+<input type="range" id="bgDim" min="0" max="100" value="70"></div>
+<div style="flex:1"><label for="bgBlur">နောက်ခံ မှုန်ဝါးမှု (Blur)</label>
+<input type="range" id="bgBlur" min="0" max="20" value="8"></div>
+</div>
+<h2 style="margin-top:20px">၃။ Design အရောင် ရွေးပါ</h2>
+<div class="themes" id="themes"></div>
+
+<h2 style="margin-top:20px">၄။ ပုံနှင့် စာလုံး</h2>
+<label for="photo">ပုံ ထည့်ရန် (မထည့်လည်း ရသည်)</label>
+<input type="file" id="photo" accept="image/*">
+<label for="photoZoom">ပုံ အကြီးအသေး (Frame ပုံစံအတွက်)</label>
+<input type="range" id="photoZoom" min="100" max="300" value="115">
+<div class="row">
+<div style="flex:1"><label for="photoX">ပုံ ဘယ်/ညာ ရွှေ့ရန်</label>
+<input type="range" id="photoX" min="-50" max="50" value="0"></div>
+<div style="flex:1"><label for="photoY">ပုံ အပေါ်/အောက် ရွှေ့ရန်</label>
+<input type="range" id="photoY" min="-50" max="50" value="0"></div>
+</div>
+<p class="note">Frame ပုံစံမှာ အောက်ဆုံးက ကြိုကြည့်ပုံကို လက်နဲ့ ဆွဲပြီးလည်း ပုံနေရာ ရွှေ့နိုင်ပါသည်။</p>
+<div class="row">
+<div style="flex:1"><label for="fontSize">စာလုံး အရွယ်အစား</label>
+<input type="range" id="fontSize" min="70" max="140" value="100"></div>
+<div><label for="fontColor">စာလုံး အရောင်</label>
+<input type="color" id="fontColor" value="#ffffff"></div>
+</div>
+<p class="note">အချက်အလက်အားလုံးသည် သင့်ဖုန်း/ကွန်ပျူတာထဲတွင်သာ ရှိပါသည်။ Server သို့ မပို့ပါ။ ဖြည့်ထားသမျှကို ဒီ browser ထဲတွင် အလိုအလျောက် သိမ်းထားပေးပြီး နောက်တစ်ခါ ဖွင့်လျှင် ပြန်ပေါ်ပါမည် (ထည့်ထားသော ပုံဖိုင်တော့ မသိမ်းပါ)။</p>
+<button type="button" class="btn secondary" id="resetBtn">↺ အစကနေ ပြန်စရန် (Reset)</button>
+</section>
+
+<section class="panel previewWrap" aria-label="ကြိုကြည့်ရန်">
+<h2>ကြိုကြည့်ရန်</h2>
+<canvas id="card" width="1080" height="1350"></canvas>
+<div class="actionGrid">
+<button class="btn" id="downloadBtn">⬇️ PNG Download</button>
+<button class="btn" id="jpgBtn">⬇️ JPG Download</button>
+<button class="btn secondary" id="shareBtn">📤 Share လုပ်ရန်</button>
+<button class="btn secondary" id="linkBtn">🔗 နာမည်ပါ Link</button>
+</div>
+<button class="btn" id="videoBtn">🎬 Animated Video ထုတ်ရန် (၆ စက္ကန့်)</button>
+<p class="note" id="videoNote">Card ကို လှုပ်ရှားမှု effect ပါသော video အဖြစ် ထုတ်ပေးပါမည်။ ထုတ်ပြီးရင် ဒီနေရာမှာပဲ ကြည့်နိုင်ပြီး Download ခလုတ်နှိပ်မှ ဖုန်းထဲ သိမ်းပါမည်။ MP4 ရရင် TikTok / Facebook Reels / YouTube Shorts တွင် တင်နိုင်ပါသည်။ WebM ဖြစ်ရင် TikTok / Facebook တွင် တိုက်ရိုက် တင်လို့ မရနိုင်ပါ။</p>
+<div id="videoPreviewBox" style="display:none;margin-top:14px">
+<h2 style="font-size:18px">🎬 ထုတ်ပြီးသား Video</h2>
+<video id="videoPreview" controls playsinline autoplay muted loop style="width:100%;max-width:400px;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.55);background:#000"></video>
+<button class="btn" id="videoDlBtn">⬇️ Video Download ဆွဲရန်</button>
+<p class="note">Video ကို ဒီနေရာမှာ ကြည့်ပြီးမှ Download ခလုတ်နှိပ်ပြီး ဖုန်း/ကွန်ပျူတာထဲ သိမ်းပါ။</p>
+</div>
+<div id="linkBox">
+<label for="shareLink">ဒီ Link ကို ကူးယူပြီး ပို့ပါ — ဖွင့်သူက card ကိုသာ မြင်ရပါမည်</label>
+<input type="text" id="shareLink" readonly>
+<button class="btn secondary" id="copyBtn">📋 Link ကူးယူရန်</button>
+<div class="shareRow">
+<a class="messenger" id="shareMessenger" href="#" target="_blank" rel="noopener">Messenger</a>
+<a class="viber" id="shareViber" href="#">Viber</a>
+<a class="telegram" id="shareTelegram" href="#" target="_blank" rel="noopener">Telegram</a>
+</div>
+<p class="note">Messenger/Viber/Telegram ခလုတ်များသည် နာမည်ပါသော link ကို တိုက်ရိုက် ပို့နိုင်ရန် ဖြစ်သည်။ မပွင့်လျှင် Link ကူးယူပြီး ကိုယ်တိုင် ပို့ပါ။</p>
+</div>
+<button class="btn secondary" id="ownBtn" style="display:none">✨ ကိုယ်ပိုင် Card လုပ်ရန်</button>
+</section>
+</main>
+<footer>
+TIP LAB mm · <a href="https://tiplabmm.github.io">tiplabmm.github.io</a> · CC BY-NC-SA 4.0<br>
+အခမဲ့ မျှဝေနိုင်သည်၊ ရောင်းချခွင့် မရှိ
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const TEMPLATES={
+ newyear:{theme:0,bg:0,frame:1,title:"နှစ်သစ်ကူး မင်္ဂလာပါ",sub:"Happy New Year 2027",presets:[
+  "နှစ်သစ်မှာ ကျန်းမာပျော်ရွှင်ပြီး အောင်မြင်မှုများ ရရှိပါစေ။ မိသားစုနှင့်အတူ နွေးထွေးပျော်ရွှင်သော နှစ်သစ် ဖြစ်ပါစေ။",
+  "နှစ်ဟောင်းက အခက်အခဲများ ကျန်ရစ်ပြီး နှစ်သစ်မှာ ကံကောင်းခြင်းများ ပြည့်စုံပါစေ။",
+  "နှစ်သစ်မှာ လုပ်ငန်းကိုင်ငန်း အောင်မြင်တိုးတက်ပြီး စိတ်ချမ်းသာ ကိုယ်ကျန်းမာ ရှိပါစေ။",
+  "နှစ်သစ်ကူး မင်္ဂလာပါ။ ချစ်ခင်ရသူများနှင့်အတူ ပျော်ရွှင်ချမ်းမြေ့သော နှစ်သစ် ဖြစ်ပါစေ။",
+  "နှစ်သစ်မှာ အိပ်မက်များ အမှန်ဖြစ်လာပြီး ပျော်ရွှင်မှုများ နေ့တိုင်း ရရှိပါစေ။",
+  "လူကြီးမင်းနှင့် မိသားစုဝင်များအားလုံး နှစ်သစ်မှာ ကျန်းမာချမ်းသာပြီး စီးပွားရေး တိုးတက်ပါစေကြောင်း ဆုမွန်ကောင်း တောင်းအပ်ပါသည်။",
+  "နှစ်သစ်ကူး မင်္ဂလာပါ။ အလုပ်အကိုင်များ အဆင်ပြေပြီး ဝင်ငွေများ တိုးပွားပါစေ။",
+  "နှစ်သစ်မှာ စိတ်ကူးသမျှ အကောင်အထည်ဖော်နိုင်ပြီး ကံကောင်းခြင်းများ အမြဲ လိုက်ပါစေ။"]},
+ christmas:{theme:8,bg:6,frame:0,title:"ခရစ္စမတ် မင်္ဂလာပါ",sub:"Merry Christmas",presets:[
+  "ခရစ္စမတ်နေ့မှာ ပျော်ရွှင်ချမ်းမြေ့ပါစေ။ မိသားစုနှင့်အတူ နွေးထွေးပျော်ရွှင်သော နေ့ရက်များ ဖြစ်ပါစေ။",
+  "ခရစ္စမတ် မင်္ဂလာပါ။ မေတ္တာနှင့် ငြိမ်းချမ်းခြင်း ပြည့်စုံသော နေ့ရက် ဖြစ်ပါစေ။",
+  "ဒီခရစ္စမတ်မှာ ချစ်ခင်ရသူများနှင့်အတူ ပျော်ရွှင်ပြီး နှစ်သစ်အတွက်လည်း ကံကောင်းပါစေ။",
+  "ခရစ္စမတ်အခါသမယမှာ ကျန်းမာပျော်ရွှင်ပြီး လိုအင်ဆန္ဒများ ပြည့်စုံပါစေ။",
+  "ခရစ္စမတ်နေ့မှာ ငြိမ်းချမ်းပျော်ရွှင်ပြီး မေတ္တာများ ပြည့်လျှံပါစေ။",
+  "မယ်ရီခရစ္စမတ်ပါ။ ချစ်ခင်ရသူများနှင့်အတူ နွေးထွေးသော အချိန်များ ဖြတ်သန်းနိုင်ပါစေ။",
+  "ဒီခရစ္စမတ်မှာ ကျန်းမာပျော်ရွှင်ပြီး နှစ်သစ်အတွက်လည်း အောင်မြင်မှုများ ရရှိပါစေ။",
+  "ခရစ္စမတ်အခါသမယမှာ လိုအင်ဆန္ဒများ ပြည့်စုံပြီး ပျော်ရွှင်ချမ်းမြေ့ပါစေ။"]},
+ thingyan:{theme:19,bg:28,frame:6,title:"သင်္ကြန် မင်္ဂလာပါ",sub:"Happy Thingyan",presets:[
+  "မြန်မာနှစ်သစ်ကူး သင်္ကြန်မှာ ကျန်းမာချမ်းသာပြီး ပျော်ရွှင်အေးချမ်းပါစေ။",
+  "သင်္ကြန်ရေနှင့်အတူ အညစ်အကြေးများ ဆေးကြောပြီး နှစ်သစ်မှာ အေးချမ်းပျော်ရွှင်ပါစေ။",
+  "ပိတောက်ပန်းများ ပွင့်လန်းသော သင်္ကြန်အခါမှာ မိသားစုနှင့်အတူ ပျော်ရွှင်ပါစေ။",
+  "မြန်မာနှစ်သစ်မှာ ကံကောင်းခြင်း၊ ကျန်းမာခြင်းနှင့် အောင်မြင်မှုများ ရရှိပါစေ။",
+  "သင်္ကြန်ပွဲတော်မှာ ပျော်ရွှင်အေးချမ်းပြီး မြန်မာနှစ်သစ်မှာ ကံကောင်းပါစေ။",
+  "အတာရေနှင့်အတူ စိတ်ညစ်နွမ်းမှုများ ပျောက်ကွယ်ပြီး အေးချမ်းသော နှစ်သစ် ဖြစ်ပါစေ။",
+  "သင်္ကြန်အခါမှာ လူကြီးမိဘများကို ကန်တော့ရင်း ကုသိုလ်များ ရရှိပြီး ကျန်းမာချမ်းသာပါစေ။",
+  "ပိတောက်ရနံ့များနှင့်အတူ ပျော်ရွှင်မှုများ ရောက်ရှိလာသော သင်္ကြန် ဖြစ်ပါစေ။"]},
+ birthday:{theme:4,bg:31,frame:8,title:"မွေးနေ့ မင်္ဂလာပါ",sub:"Happy Birthday",presets:[
+  "မွေးနေ့မှာ ပျော်ရွှင်ပါစေ။ ကျန်းမာချမ်းသာပြီး ဆန္ဒရှိသမျှ ပြည့်စုံပါစေ။",
+  "မွေးနေ့ မင်္ဂလာပါ။ အသက်ရှည်ကျန်းမာပြီး အောင်မြင်မှုများ ဆက်လက် ရရှိပါစေ။",
+  "ဒီနေ့မှစပြီး ပျော်ရွှင်မှုများ ပြည့်စုံသော တစ်နှစ် ဖြစ်ပါစေ။ မွေးနေ့ ပျော်ရွှင်ပါစေ။",
+  "မွေးနေ့မှာ ချစ်ခင်ရသူများနှင့်အတူ ပျော်ရွှင်ပြီး လိုအင်ဆန္ဒတိုင်း ပြည့်ဝပါစေ။",
+  "မွေးနေ့ ပျော်ရွှင်ပါစေ။ အသက်တစ်နှစ် တိုးလာသလို အောင်မြင်မှုများလည်း တိုးပွားပါစေ။",
+  "မွေးနေ့မှာ ကျန်းမာပျော်ရွှင်ပြီး ချစ်ခင်ရသူများ၏ မေတ္တာများ ရရှိပါစေ။",
+  "ဒီနှစ်မွေးနေ့မှစပြီး အိပ်မက်များ ပြည့်စုံသော နှစ်တစ်နှစ် ဖြစ်ပါစေ။",
+  "မွေးနေ့ မင်္ဂလာပါ။ စိတ်ချမ်းသာ ကိုယ်ကျန်းမာပြီး ကံကောင်းခြင်းများ အမြဲ ရှိပါစေ။"]},
+ thadingyut:{theme:23,bg:2,frame:7,title:"သီတင်းကျွတ် မင်္ဂလာပါ",sub:"Happy Thadingyut",presets:[
+  "သီတင်းကျွတ်အခါသမယမှာ မီးထွန်းပွဲတော်နှင့်အတူ ကျန်းမာချမ်းသာပြီး ပျော်ရွှင်အေးချမ်းပါစေ။",
+  "သီတင်းကျွတ် မင်္ဂလာပါ။ လူကြီးမိဘများကို ကန်တော့ရင်း ကုသိုလ်ကောင်းမှုများ ရရှိပါစေ။",
+  "ဆီမီးရောင်ခြည်များကဲ့သို့ သင့်ဘဝလည်း တောက်ပပြီး အေးချမ်းသာယာပါစေ။",
+  "သီတင်းကျွတ်ပွဲတော်မှာ မိသားစုနှင့်အတူ ပျော်ရွှင်ပြီး ကံကောင်းခြင်းများ ပြည့်စုံပါစေ။",
+  "သီတင်းကျွတ်လပြည့်နေ့မှာ ကျန်းမာချမ်းသာပြီး မိသားစုနှင့်အတူ ပျော်ရွှင်ပါစေ။",
+  "မီးထွန်းပွဲတော်မှာ ဆီမီးများကဲ့သို့ တောက်ပသော ဘဝ ရရှိပြီး အေးချမ်းသာယာပါစေ။",
+  "သီတင်းကျွတ်အခါမှာ လူကြီးသူမများကို ဂါရဝပြုရင်း မင်္ဂလာများ ရရှိပါစေ။",
+  "သီတင်းကျွတ် မင်္ဂလာပါ။ ကံကောင်းခြင်း၊ ကျန်းမာခြင်းနှင့် ပျော်ရွှင်ခြင်းများ ပြည့်စုံပါစေ။"]},
+ goodmorning:{theme:20,bg:12,frame:9,title:"မင်္ဂလာနံနက်ခင်းပါ",sub:"Good Morning",presets:[
+  "မင်္ဂလာနံနက်ခင်းပါ။ ဒီနေ့တစ်နေ့လုံး ကျန်းမာပျော်ရွှင်ပြီး အလုပ်အကိုင် အဆင်ပြေပါစေ။",
+  "နံနက်ခင်း မင်္ဂလာပါ။ စိတ်ရွှင်လန်းပြီး ကံကောင်းသော နေ့တစ်နေ့ ဖြစ်ပါစေ။",
+  "နေရောင်ခြည်နှင့်အတူ ပျော်ရွှင်မှုများ ရောက်ရှိလာပါစေ။ မင်္ဂလာနံနက်ခင်းပါ။",
+  "ဒီနေ့မှာ လုပ်သမျှ အောင်မြင်ပြီး စိတ်ချမ်းသာမှုများ ရရှိပါစေ။",
+  "မင်္ဂလာနံနက်ခင်းပါ။ ဒီနေ့မှာ ကံကောင်းခြင်းများ စောင့်ကြိုနေပါစေ။",
+  "နံနက်ခင်း မင်္ဂလာပါ။ ကော်ဖီတစ်ခွက်နှင့်အတူ စိတ်ရွှင်လန်းသော နေ့ ဖြစ်ပါစေ။",
+  "ဒီနေ့တစ်နေ့လုံး အပြုံးများနှင့် ပြည့်စုံပြီး အလုပ်များ အောင်မြင်ပါစေ။",
+  "မင်္ဂလာနံနက်ခင်းပါ။ ကျန်းမာပျော်ရွှင်ပြီး စိတ်အေးချမ်းသော နေ့ရက် ဖြစ်ပါစေ။"]},
+ general:{theme:2,bg:4,frame:5,title:"ဆုတောင်း မေတ္တာပို့သပါသည်",sub:"With Best Wishes",presets:[
+  "ကျန်းမာပျော်ရွှင်ပြီး အောင်မြင်မှုများ ရရှိပါစေ။",
+  "စိတ်ချမ်းသာ ကိုယ်ကျန်းမာပြီး လိုအင်ဆန္ဒများ ပြည့်စုံပါစေ။",
+  "အခက်အခဲများ ကျော်လွှားနိုင်ပြီး ကံကောင်းခြင်းများ အမြဲ ရှိပါစေ။",
+  "မေတ္တာပို့သပါသည်။ ပျော်ရွှင်ချမ်းမြေ့သော နေ့ရက်များ ဖြစ်ပါစေ။",
+  "လိုအင်ဆန္ဒများ ပြည့်စုံပြီး ပျော်ရွှင်ချမ်းမြေ့ပါစေ။",
+  "အလုပ်အကိုင်များ အောင်မြင်တိုးတက်ပြီး ကျန်းမာချမ်းသာပါစေ။",
+  "စိတ်အေးချမ်းပြီး ကံကောင်းခြင်းများ အမြဲ ရောက်ရှိပါစေ။",
+  "မေတ္တာနှင့်အတူ ဆုမွန်ကောင်း တောင်းပေးပါသည်။ ကျန်းမာပျော်ရွှင်ပါစေ.",
+  "ကျန်းမာရေးကောင်းမွန်ပြီး ကိုယ်စိတ်နှစ်ဖြာ အမြဲချမ်းသာပါစေ။ နေ့ရက်တိုင်း အားအင်ပြည့်ဝပါစေ။",
+  "ကြိုးစားအားထုတ်မှုတိုင်း အောင်မြင်မှုအသီးအပွင့်များ ရရှိပြီး ရည်မှန်းချက်များ ပြည့်ဝပါစေ။",
+  "စီးပွားရေးလုပ်ငန်းများ တိုးတက်အောင်မြင်ပြီး ဝင်ငွေများ တိုးပွားကာ အခက်အခဲများ ကင်းဝေးပါစေ။",
+  "မိသားစုဝင်အားလုံး ချစ်ခြင်းမေတ္တာ၊ နားလည်မှုတို့ဖြင့် စည်းလုံးညီညွတ်ပြီး ကျန်းမာပျော်ရွှင်ကြပါစေ။",
+  "အပြုံးများ မပျောက်ကွယ်ဘဲ စိတ်ချမ်းသာမှုနှင့် ပျော်ရွှင်မှုများ နေ့စဉ် ရရှိပါစေ။",
+  "အလုပ်အကိုင် အခွင့်အလမ်းကောင်းများ ရရှိပြီး ကြိုးစားသမျှ အရာထင်အောင်မြင်ပါစေ။",
+  "စိတ်ဖိစီးမှုများ လျော့ပါးပြီး အေးချမ်းသောစိတ်၊ ကြည်လင်သောအတွေးများနှင့် နေ့ရက်တိုင်းကို ဖြတ်သန်းနိုင်ပါစေ။",
+  "ချစ်ခင်ရသူများနှင့် အတူတကွရှိခွင့်ရပြီး နွေးထွေးပျော်ရွှင်သော အချိန်ကောင်းများ ပိုင်ဆိုင်ပါစေ။",
+  "ရည်မှန်းထားသမျှကို ယုံကြည်မှုအပြည့်ဖြင့် အကောင်အထည်ဖော်နိုင်ပြီး အောင်မြင်မှုသစ်များ ဆက်တိုက်ရရှိပါစေ။",
+  "ကောင်းခြင်းမင်္ဂလာအပေါင်းနှင့် ပြည့်စုံပြီး ဘေးအန္တရာယ်ကင်းကွာကာ ငြိမ်းချမ်းသာယာသော နေ့ရက်များ ပိုင်ဆိုင်ပါစေ။"
+]},
+ waso:{theme:18,bg:14,frame:9,title:"ဝါဆိုလပြည့် မင်္ဂလာပါ",sub:"Happy Waso Full Moon Day",presets:[
+  "ဝါဆိုလပြည့်နေ့မှာ ကုသိုလ်ကောင်းမှုများ ပြုလုပ်ရင်း စိတ်အေးချမ်းပြီး ကျန်းမာချမ်းသာပါစေ။",
+  "ဓမ္မစကြာနေ့ အခါသမယမှာ တရားဓမ္မများ နာယူရင်း အေးချမ်းပျော်ရွှင်ပါစေ။",
+  "ဝါဆိုလပြည့် မင်္ဂလာပါ။ မိသားစုနှင့်အတူ ကုသိုလ်များ ရရှိပြီး ကံကောင်းပါစေ။",
+  "ဝါတွင်းကာလမှာ စိတ်တည်ငြိမ်အေးချမ်းပြီး ကျန်းမာပျော်ရွှင်ပါစေ။",
+  "ဝါဝင်အခါသမယမှာ မိသားစုနှင့်အတူ ကုသိုလ်များ ရရှိပြီး ကံကောင်းပါစေ။",
+  "ဝါဆိုလပြည့် မင်္ဂလာပါ။ စိတ်တည်ငြိမ်အေးချမ်းပြီး ကျန်းမာပျော်ရွှင်ပါစေ။",
+  "ဝါတွင်းကာလမှာ တရားဓမ္မများ နာယူရင်း အေးချမ်းပျော်ရွှင်ပါစေ။",
+  "ဓမ္မစကြာနေ့မှာ ကုသိုလ်ကောင်းမှုများ ပြုလုပ်ပြီး ကျန်းမာချမ်းသာပါစေ။"]},
+ kathina:{theme:18,bg:30,frame:9,title:"ကထိန် မင်္ဂလာပါ",sub:"Happy Kathina",presets:[
+  "ကထိန်အခါသမယမှာ ကုသိုလ်ကောင်းမှုများ ရရှိပြီး ကျန်းမာချမ်းသာပါစေ။",
+  "ကထိန်သင်္ကန်းကပ်လှူရသော ကုသိုလ်ကြောင့် လိုအင်ဆန္ဒများ ပြည့်စုံပါစေ။",
+  "ကထိန် မင်္ဂလာပါ။ မိသားစုနှင့်အတူ ကုသိုလ်ပြုရင်း အေးချမ်းပျော်ရွှင်ပါစေ။",
+  "ကထိန်ပွဲတော်မှာ မင်္ဂလာများ ပြည့်စုံပြီး ကံကောင်းခြင်းများ ရရှိပါစေ။"]},
+ mothersday:{theme:4,bg:8,frame:4,title:"အမေများနေ့ မင်္ဂလာပါ",sub:"Happy Mother's Day",presets:[
+  "အမေများနေ့မှာ အမေ ကျန်းမာပျော်ရွှင်ပြီး အသက်ရှည်ပါစေ။ မေတ္တာများအတွက် ကျေးဇူးတင်ပါသည်။",
+  "အမေ မင်္ဂလာပါ။ အမေ့မေတ္တာများ အမြဲ ရရှိနေရသည့်အတွက် ကျေးဇူးအများကြီး တင်ပါသည်။",
+  "အမေများနေ့မှာ အမေ စိတ်ချမ်းသာ ကိုယ်ကျန်းမာပြီး ပျော်ရွှင်သော နေ့ရက် ဖြစ်ပါစေ။",
+  "ချစ်ရသော အမေ၊ အမေများနေ့မှာ ပျော်ရွှင်ပါစေ။ အမေနှင့် အတူ ရှိရတာ ကံကောင်းခြင်းပါ။"]},
+ tazaungdaing:{theme:23,bg:29,frame:7,title:"တန်ဆောင်တိုင် မင်္ဂလာပါ",sub:"Happy Tazaungdaing",presets:[
+  "တန်ဆောင်တိုင်ပွဲတော်မှာ မီးပုံးပျံများနှင့်အတူ ကျန်းမာချမ်းသာပြီး ပျော်ရွှင်အေးချမ်းပါစေ။",
+  "တန်ဆောင်မုန်းလပြည့်နေ့မှာ ကုသိုလ်ကောင်းမှုများ ရရှိပြီး ကံကောင်းခြင်းများ ပြည့်စုံပါစေ။",
+  "မီးထွန်းပွဲတော်မှာ ဆီမီးရောင်ခြည်များကဲ့သို့ တောက်ပသော ဘဝရရှိပါစေ။",
+  "တန်ဆောင်တိုင် မင်္ဂလာပါ။ မိသားစုနှင့်အတူ ပျော်ရွှင်ပြီး အေးချမ်းသာယာပါစေ။"]},
+ eid:{theme:16,bg:19,frame:4,title:"Eid မင်္ဂလာပါ",sub:"Eid Mubarak",presets:[
+  "Eid မင်္ဂလာပါ။ ကျန်းမာပျော်ရွှင်ပြီး မိသားစုနှင့်အတူ ပျော်ရွှင်ချမ်းမြေ့ပါစေ။",
+  "Eid Mubarak! ငြိမ်းချမ်းပျော်ရွှင်ပြီး လိုအင်ဆန္ဒများ ပြည့်စုံပါစေ။",
+  "ဒီ Eid မှာ ကံကောင်းခြင်းနှင့် ပျော်ရွှင်မှုများ ပြည့်လျှံပါစေ။",
+  "Eid အခါသမယမှာ စိတ်ချမ်းသာ ကိုယ်ကျန်းမာပြီး အေးချမ်းသာယာပါစေ။"]},
+ deepavali:{theme:13,bg:5,frame:5,title:"ဒီပါဝလီ မင်္ဂလာပါ",sub:"Happy Deepavali",presets:[
+  "ဒီပါဝလီပွဲတော်မှာ မီးရောင်ခြည်များနှင့်အတူ ကျန်းမာချမ်းသာပြီး ပျော်ရွှင်ပါစေ။",
+  "ဒီပါဝလီ မင်္ဂလာပါ။ အမှောင်ကို အလင်းက အောင်နိုင်သလို အောင်မြင်မှုများ ရရှိပါစေ။",
+  "မီးထွန်းပွဲတော်မှာ ကံကောင်းခြင်းနှင့် စီးပွားတိုးတက်ခြင်းများ ပြည့်စုံပါစေ။",
+  "ဒီပါဝလီအခါမှာ မိသားစုနှင့်အတူ ပျော်ရွှင်ပြီး အေးချမ်းသာယာပါစေ။"]},
+ teachersday:{theme:15,bg:17,frame:4,title:"အာစရိယပူဇော်ပွဲ မင်္ဂလာပါ",sub:"Happy Teachers' Day",presets:[
+  "ဆရာ/ဆရာမများ ကျန်းမာပျော်ရွှင်ပြီး အသက်ရှည်ပါစေ။ သင်ကြားပေးမှုများအတွက် ကျေးဇူးတင်ပါသည်။",
+  "အာစရိယပူဇော်ပွဲမှာ ဆရာသမားများကို ဂါရဝပြုအပ်ပါသည်။ ကျန်းမာချမ်းသာပါစေ။",
+  "ပညာသင်ကြားပေးခဲ့သော ဆရာ/ဆရာမများ စိတ်ချမ်းသာ ကိုယ်ကျန်းမာပါစေ။",
+  "ဆရာများနေ့မှာ ကျေးဇူးတင်လျက် ဆုမွန်ကောင်း တောင်းပေးပါသည်။"]},
+ fathersday:{theme:15,bg:12,frame:4,title:"အဖေများနေ့ မင်္ဂလာပါ",sub:"Happy Father's Day",presets:[
+  "အဖေများနေ့မှာ အဖေ ကျန်းမာပျော်ရွှင်ပြီး အသက်ရှည်ပါစေ။ မေတ္တာများအတွက် ကျေးဇူးတင်ပါသည်။",
+  "အဖေ မင်္ဂလာပါ။ အဖေ့ရဲ့ ကြိုးစားမှုများအတွက် ကျေးဇူးအများကြီး တင်ပါသည်။",
+  "အဖေများနေ့မှာ အဖေ စိတ်ချမ်းသာ ကိုယ်ကျန်းမာပြီး ပျော်ရွှင်သော နေ့ရက် ဖြစ်ပါစေ။",
+  "ချစ်ရသော အဖေ၊ အဖေများနေ့မှာ ပျော်ရွှင်ပါစေ။ အဖေနှင့် အတူ ရှိရတာ ကံကောင်းခြင်းပါ။"]},
+ anniversary:{theme:14,bg:8,frame:4,title:"နှစ်ပတ်လည် မင်္ဂလာပါ",sub:"Happy Anniversary",presets:[
+  "နှစ်ပတ်လည်နေ့မှာ ပျော်ရွှင်ပါစေ။ ချစ်ခြင်းမေတ္တာများ အမြဲ တည်တံ့ပါစေ။",
+  "မင်္ဂလာနှစ်ပတ်လည် မင်္ဂလာပါ။ နောက်ထပ် နှစ်ပေါင်းများစွာ ပျော်ရွှင်ချမ်းမြေ့ပါစေ။",
+  "နှစ်ပတ်လည်အခါမှာ ကျန်းမာပျော်ရွှင်ပြီး အောင်မြင်မှုများ အတူတူ ရရှိပါစေ။",
+  "ချစ်ခြင်းနှင့် နားလည်မှုများ ပြည့်စုံသော နှစ်ပတ်လည် ဖြစ်ပါစေ။"]},
+ congrats:{theme:16,bg:10,frame:8,title:"ဂုဏ်ပြုပါသည်",sub:"Congratulations",presets:[
+  "အောင်မြင်မှုအတွက် ဂုဏ်ပြုပါသည်။ နောက်ထပ် အောင်မြင်မှုများလည်း ဆက်လက် ရရှိပါစေ။",
+  "ဂုဏ်ယူဝမ်းမြောက်ပါသည်။ ကြိုးစားမှုများ အရာထင်ခဲ့ပါပြီ။",
+  "အောင်မြင်မှုအတွက် ချီးကျူးဂုဏ်ပြုပါသည်။ အနာဂတ်မှာလည်း တောက်ပပါစေ။",
+  "ဂုဏ်ပြုပါသည်။ ဒီအောင်မြင်မှုက နောက်ထပ် အောင်မြင်မှုများရဲ့ အစဖြစ်ပါစေ။"]},
+ getwell:{theme:21,bg:18,frame:4,title:"ကျန်းမာပါစေ",sub:"Get Well Soon",presets:[
+  "အမြန်ဆုံး ကျန်းမာလာပါစေ။ စိတ်အားတင်းထားပါ၊ အားလုံး အဆင်ပြေသွားမှာပါ။",
+  "ကျန်းမာရေး အမြန်ကောင်းမွန်လာပါစေကြောင်း ဆုတောင်းပေးပါသည်။",
+  "နေမကောင်းဖြစ်နေတာ အမြန်ပျောက်ကင်းပြီး ကျန်းမာပျော်ရွှင်ပါစေ။",
+  "စိတ်ချမ်းသာ ကိုယ်ကျန်းမာပြီး အမြန်ဆုံး ပြန်လည်ကောင်းမွန်လာပါစေ။"]},
+ thankyou:{theme:20,bg:17,frame:4,title:"ကျေးဇူးတင်ပါသည်",sub:"Thank You",presets:[
+  "ကူညီပေးမှုများအတွက် ကျေးဇူးအများကြီး တင်ပါသည်။ ကျန်းမာပျော်ရွှင်ပါစေ။",
+  "မေတ္တာနှင့် ကူညီမှုများအတွက် ကျေးဇူးတင်ပါသည်။",
+  "ကျေးဇူးတင်လွှာ ပို့သပါသည်။ လိုအင်ဆန္ဒများ ပြည့်စုံပါစေ။",
+  "အချိန်ပေးပြီး ကူညီပေးတဲ့အတွက် ကျေးဇူးတင်ပါသည်။ ကံကောင်းပါစေ။"]},
+ goodnight:{theme:16,bg:19,frame:5,title:"မင်္ဂလာညချမ်းပါ",sub:"Good Night",presets:[
+  "မင်္ဂလာညချမ်းပါ။ အေးချမ်းစွာ အိပ်စက်အနားယူပြီး မနက်ဖြန် လန်းဆန်းစွာ နိုးထပါစေ။",
+  "ညချမ်း မင်္ဂလာပါ။ အိပ်မက်လှလှများ မက်ပြီး စိတ်အေးချမ်းပါစေ။",
+  "ဒီညမှာ ကောင်းစွာ အနားယူပြီး မနက်ဖြန်အတွက် အားအင်များ ပြည့်စုံပါစေ။",
+  "မင်္ဂလာညချမ်းပါ။ ကြယ်များကဲ့သို့ တောက်ပသော အိပ်မက်များ မက်ပါစေ။"]}
+};
+Object.values(TEMPLATES).forEach(t=>t.msg=t.presets[0]);
+// English translation of every preset, parallel to TEMPLATES[key].presets (same order).
+const PRESETS_EN={
+ newyear:[
+  "Wishing you health, happiness and success in the New Year. May it be a warm and joyful year with your family.",
+  "May the difficulties of the old year stay behind, and may the New Year be filled with good fortune.",
+  "May your work prosper in the New Year, and may you enjoy peace of mind and good health.",
+  "Happy New Year! May it be a happy and peaceful year together with your loved ones.",
+  "May your dreams come true in the New Year, and may happiness find you every day.",
+  "Wishing you and all your family good health, prosperity and growing success in your business this New Year.",
+  "Happy New Year! May your work go smoothly and your income grow.",
+  "May you turn all your ideas into reality in the New Year, with good luck always by your side."
+ ],
+ christmas:[
+  "Merry Christmas! May you enjoy warm and happy days together with your family.",
+  "Merry Christmas! May your day be filled with love and peace.",
+  "May you celebrate this Christmas happily with your loved ones, and enjoy good luck in the New Year too.",
+  "Wishing you health and happiness this Christmas, and may all your wishes come true.",
+  "May this Christmas bring you peace, happiness and an abundance of love.",
+  "Merry Christmas! May you spend warm and precious time with the people you love.",
+  "Wishing you health and happiness this Christmas, and success in the New Year as well.",
+  "May your wishes come true this Christmas season, and may you be happy and at peace."
+ ],
+ thingyan:[
+  "Wishing you health, prosperity and peaceful happiness this Thingyan, the Myanmar New Year.",
+  "May the Thingyan water wash away all troubles, and may the New Year bring you peace and joy.",
+  "May you celebrate Thingyan, when the padauk flowers bloom, happily with your family.",
+  "Wishing you good luck, good health and success in the Myanmar New Year.",
+  "May you enjoy a happy, peaceful Thingyan festival and good fortune in the Myanmar New Year.",
+  "May the Thingyan water wash away your worries, and may the New Year be a peaceful one.",
+  "May you earn merit by paying respects to your elders this Thingyan, and enjoy health and prosperity.",
+  "May this Thingyan bring you happiness, carried on the sweet fragrance of padauk flowers."
+ ],
+ birthday:[
+  "Happy Birthday! Wishing you health and prosperity, and may all your wishes come true.",
+  "Happy Birthday! May you live long in good health and keep achieving success.",
+  "May the year ahead be filled with happiness. Happy Birthday!",
+  "May you celebrate your birthday happily with your loved ones, and may every wish come true.",
+  "Happy Birthday! As you grow a year older, may your success grow too.",
+  "Wishing you a healthy, happy birthday filled with the love of those dear to you.",
+  "May this birthday be the start of a year in which all your dreams come true.",
+  "Happy Birthday! Wishing you peace of mind, good health and good luck always."
+ ],
+ thadingyut:[
+  "Wishing you health, prosperity and peaceful happiness this Thadingyut festival of lights.",
+  "Happy Thadingyut! May you earn merit by paying respects to your elders.",
+  "Like the glow of the oil lamps, may your life shine brightly and be peaceful and pleasant.",
+  "May you celebrate the Thadingyut festival happily with your family, filled with good fortune.",
+  "Wishing you health and prosperity on the Thadingyut full moon day, celebrating happily with your family.",
+  "May your life shine like the lamps of the festival of lights, peaceful and pleasant.",
+  "May you receive blessings this Thadingyut as you pay respects to your elders.",
+  "Happy Thadingyut! May you be blessed with good luck, good health and happiness."
+ ],
+ goodmorning:[
+  "Good morning! Wishing you a healthy, happy day with everything going smoothly at work.",
+  "Good morning! May you feel refreshed and enjoy a lucky day.",
+  "May happiness arrive with the morning sunshine. Good morning!",
+  "May everything you do today succeed, and may you enjoy peace of mind.",
+  "Good morning! May good luck be waiting for you today.",
+  "Good morning! May a cup of coffee start a fresh and cheerful day for you.",
+  "May your whole day be filled with smiles and successful work.",
+  "Good morning! Wishing you a healthy, happy and peaceful day."
+ ],
+ general:[
+  "Wishing you health, happiness and success.",
+  "May you enjoy peace of mind and good health, and may your wishes come true.",
+  "May you overcome every difficulty, with good luck always by your side.",
+  "Sending you my warmest wishes. May your days be happy and peaceful.",
+  "May your wishes come true, and may you be happy and at peace.",
+  "Wishing you success and growth in your work, and health and prosperity.",
+  "May you feel calm and peaceful, with good luck always coming your way.",
+  "Sending you my best wishes with love. Wishing you health and happiness.",
+  "May you enjoy good health in body and mind, with energy and strength every day.",
+  "May your hard work bring meaningful achievements and may all your goals be fulfilled.",
+  "May your business grow and prosper, your income increase, and difficulties stay away.",
+  "May every member of your family be united in love and understanding, and enjoy good health and happiness.",
+  "May your smile never fade, and may every day bring you peace of mind and happiness.",
+  "May you find wonderful opportunities, and may your dedication lead to lasting success.",
+  "May stress grow lighter and may you move through each day with a calm mind and clear thoughts.",
+  "May you share warm, joyful moments with the people you love and cherish.",
+  "May you pursue your goals with confidence and continue to achieve new successes.",
+  "May your days be filled with blessings, safety, peace and lasting harmony."
+ ],
+ waso:[
+  "May you make merit on the Waso full moon day, with a peaceful mind, good health and prosperity.",
+  "On Dhammacakka Day, may you listen to the Dhamma and enjoy peace and happiness.",
+  "Happy Waso Full Moon Day! May you earn merit with your family and enjoy good luck.",
+  "During the Vassa season, may your mind be calm and peaceful, and may you be healthy and happy.",
+  "At the start of Vassa, may you earn merit together with your family and enjoy good luck.",
+  "Happy Waso Full Moon Day! Wishing you a calm, peaceful mind and good health and happiness.",
+  "During the Vassa season, may you listen to the Dhamma and enjoy peace and happiness.",
+  "On Dhammacakka Day, may you make merit and enjoy health and prosperity."
+ ],
+ kathina:[
+  "May you earn merit this Kathina season and enjoy health and prosperity.",
+  "Through the merit of offering Kathina robes, may all your wishes come true.",
+  "Happy Kathina! May you make merit with your family in peace and happiness.",
+  "May the Kathina festival bring you blessings and good fortune."
+ ],
+ mothersday:[
+  "Happy Mother's Day, Mum. Wishing you health, happiness and a long life. Thank you for all your love.",
+  "Happy Mother's Day, Mum. Thank you so much for the love you always give me.",
+  "Happy Mother's Day! May Mum enjoy peace of mind, good health and a happy day.",
+  "Dear Mum, Happy Mother's Day! Having you with me is a true blessing."
+ ],
+ tazaungdaing:[
+  "Wishing you health, prosperity and peaceful happiness at the Tazaungdaing festival of sky lanterns.",
+  "On the Tazaungmone full moon day, may you earn merit and be blessed with good fortune.",
+  "At the festival of lights, may your life shine like the glow of the oil lamps.",
+  "Happy Tazaungdaing! May you celebrate happily with your family in peace and comfort."
+ ],
+ eid:[
+  "Eid Mubarak! Wishing you health and happiness, celebrating joyfully with your family.",
+  "Eid Mubarak! May you enjoy peace and happiness, and may your wishes come true.",
+  "May this Eid be filled with good luck and happiness for you.",
+  "This Eid, wishing you peace of mind, good health and a calm, pleasant life."
+ ],
+ deepavali:[
+  "Wishing you health, prosperity and happiness at the Deepavali festival of lights.",
+  "Happy Deepavali! As light triumphs over darkness, may success come your way.",
+  "At the festival of lights, may you be blessed with good luck and growing prosperity.",
+  "This Deepavali, may you celebrate happily with your family in peace and comfort."
+ ],
+ teachersday:[
+  "Wishing our teachers health, happiness and long life. Thank you for teaching us.",
+  "At the Teachers' Day homage ceremony, we pay our respects to our teachers. Wishing you health and prosperity.",
+  "May the teachers who taught us enjoy peace of mind and good health.",
+  "On Teachers' Day, with heartfelt thanks, I send you my best wishes."
+ ],
+ fathersday:[
+  "Happy Father's Day, Dad. Wishing you health, happiness and a long life. Thank you for all your love.",
+  "Happy Father's Day, Dad. Thank you so much for all your hard work.",
+  "Happy Father's Day! May Dad enjoy peace of mind, good health and a happy day.",
+  "Dear Dad, Happy Father's Day! Having you with me is a true blessing."
+ ],
+ anniversary:[
+  "Happy Anniversary! May your love last forever.",
+  "Happy Anniversary! Wishing you many more years of happiness and peace together.",
+  "On your anniversary, wishing you health and happiness and success together.",
+  "May your anniversary be filled with love and understanding."
+ ],
+ congrats:[
+  "Congratulations on your success! May even more success follow.",
+  "Congratulations! Your hard work has truly paid off.",
+  "Warmest congratulations on your achievement. May your future shine brightly.",
+  "Congratulations! May this success be the beginning of many more."
+ ],
+ getwell:[
+  "Get well soon! Stay strong — everything will be all right.",
+  "Wishing you a speedy recovery and good health.",
+  "May you recover quickly from your illness and feel healthy and happy again.",
+  "Wishing you peace of mind and good health, and a very speedy recovery."
+ ],
+ thankyou:[
+  "Thank you so much for all your help. Wishing you health and happiness.",
+  "Thank you for your kindness and help.",
+  "Sending you this note of thanks. May all your wishes come true.",
+  "Thank you for taking the time to help me. Wishing you good luck."
+ ],
+ goodnight:[
+  "Good night! Sleep peacefully and wake up refreshed tomorrow.",
+  "Good night! May you dream sweet dreams and rest with a peaceful mind.",
+  "Rest well tonight and wake up full of energy for tomorrow.",
+  "Good night! May your dreams sparkle like the stars."
+ ],
+};
+// Wish language: "my" Myanmar, "en" English, "both" Myanmar + English line below.
+let wishLang="my";
+try{const _lg=localStorage.getItem("tiplab-greeting-lang");
+ if(_lg==="my"||_lg==="en"||_lg==="both")wishLang=_lg;}catch(e){}
+function presetText(key,i,lang){
+ const l=lang||wishLang,mm=TEMPLATES[key].presets[i],en=PRESETS_EN[key][i];
+ if(l==="en")return en;
+ if(l==="both")return mm+"\n"+en;
+ return mm;
+}
+function syncLangButtons(){
+ const pairs=[["langMy","my"],["langEn","en"],["langBoth","both"],
+  ["wizLangMy","my"],["wizLangEn","en"],["wizLangBoth","both"]];
+ for(const[id,l]of pairs){const el=$(id);if(el)el.classList.toggle("sel",wishLang===l);}
+}
+function setWishLang(lang){
+ if(lang!=="my"&&lang!=="en"&&lang!=="both")return;
+ // if the current message is exactly a preset (any language), convert it too;
+ // custom text the user typed is left untouched
+ const key=$("occasion").value,cur=$("message").value;
+ let idx=-1;
+ TEMPLATES[key].presets.forEach((mm,i)=>{
+  if(cur===mm||cur===PRESETS_EN[key][i]||cur===mm+"\n"+PRESETS_EN[key][i])idx=i;
+ });
+ wishLang=lang;
+ try{localStorage.setItem("tiplab-greeting-lang",lang);}catch(e){}
+ syncLangButtons();
+ if(idx>=0){$("message").value=presetText(key,idx);
+  const wm=$("wizMessage");if(wm)wm.value=$("message").value;}
+ buildPresets();
+ if(wizBuilt)buildWizPresets();
+ draw();
+}
+const THEMES=[
+ {name:"နက်ပြာရွှေ",icon:"🎆",c1:"#050f24",c2:"#0b2a5b",c3:"#1d4e89",accent:"#d4af37",accent2:"#ffe9a8",deco:"fireworks"},
+ {name:"မီးပန်းနီ",icon:"🧨",c1:"#2b0416",c2:"#6d0f2e",c3:"#b91c4a",accent:"#f5d76e",accent2:"#ffb3c6",deco:"fireworks"},
+ {name:"ခရမ်းရွှေ",icon:"🔮",c1:"#170833",c2:"#3b1470",c3:"#6d28d9",accent:"#e8c766",accent2:"#d8b4fe",deco:"mandala"},
+ {name:"စိမ်းရွှေ",icon:"🌿",c1:"#03231a",c2:"#0a4a33",c3:"#12805c",accent:"#d4af37",accent2:"#a7f3d0",deco:"lanterns"},
+ {name:"ပန်းနု",icon:"🌸",c1:"#4a0e33",c2:"#8f2458",c3:"#d65d92",accent:"#ffd9e8",accent2:"#fff1f6",deco:"petals"},
+ {name:"နေဝင်ချိန်",icon:"🌅",c1:"#4a1608",c2:"#9a3412",c3:"#f59e0b",accent:"#fff3c4",accent2:"#fde68a",deco:"bokeh"},
+ {name:"ပင်လယ်ပြာ",icon:"🌊",c1:"#021c2e",c2:"#075985",c3:"#0ea5c6",accent:"#bfe9ff",accent2:"#ffffff",deco:"waves"},
+ {name:"သင်္ကြန်ရေ",icon:"💦",c1:"#064e63",c2:"#0891b2",c3:"#22d3ee",accent:"#fef08a",accent2:"#ffffff",deco:"waves"},
+ {name:"ခရစ္စမတ်",icon:"🎄",c1:"#03241a",c2:"#0b4a2f",c3:"#177245",accent:"#f5d76e",accent2:"#fca5a5",deco:"snow"},
+ {name:"နှင်းဖြူ",icon:"❄️",c1:"#1e293b",c2:"#475569",c3:"#94a3b8",accent:"#ffffff",accent2:"#bae6fd",deco:"snow"},
+ {name:"အနက်ရွှေ",icon:"✨",c1:"#050505",c2:"#1c1a17",c3:"#3a3226",accent:"#d4af37",accent2:"#fff3c4",deco:"stars"},
+ {name:"ကြက်သွေးနီ",icon:"🏮",c1:"#330505",c2:"#7f1d1d",c3:"#b91c1c",accent:"#fde68a",accent2:"#fca5a5",deco:"lanterns"},
+ {name:"ကျောက်စိမ်း",icon:"🟢",c1:"#022c22",c2:"#065f46",c3:"#10b981",accent:"#f5d76e",accent2:"#d1fae5",deco:"mandala"},
+ {name:"မီးတောက်ရွှေ",icon:"🔥",c1:"#2a0a02",c2:"#7c2d12",c3:"#ea580c",accent:"#fde68a",accent2:"#ffedd5",deco:"fireworks"},
+ {name:"နှင်းဆီရွှေ",icon:"🌹",c1:"#3b0a1e",c2:"#881337",c3:"#e11d48",accent:"#fda4af",accent2:"#ffe4e6",deco:"petals"},
+ {name:"ကောင်းကင်ပြာ",icon:"☁️",c1:"#0c2d48",c2:"#145da0",c3:"#2e8bc0",accent:"#fef9c3",accent2:"#ffffff",deco:"waves"},
+ {name:"ခရမ်းကြယ်",icon:"💜",c1:"#1e1b4b",c2:"#4c1d95",c3:"#7c3aed",accent:"#f5d76e",accent2:"#ede9fe",deco:"stars"},
+ {name:"သန္တာပန်း",icon:"🪸",c1:"#431407",c2:"#9a3412",c3:"#fb7185",accent:"#fff7ed",accent2:"#ffe4e6",deco:"bokeh"},
+ {name:"ပုဂံရွှေ",icon:"🛕",c1:"#2b1403",c2:"#7c3f0e",c3:"#d97706",accent:"#f5d76e",accent2:"#ffedd5",deco:"mandala"},
+ {name:"သင်္ကြန်ပြာ",icon:"💧",c1:"#032f4a",c2:"#0369a1",c3:"#38bdf8",accent:"#fde68a",accent2:"#e0f2fe",deco:"waves"},
+ {name:"ပိတောက်ရွှေ",icon:"🌼",c1:"#3a2403",c2:"#8a5a00",c3:"#d9a400",accent:"#fff3c4",accent2:"#fef08a",deco:"petals"},
+ {name:"တောင်တန်းစိမ်း",icon:"⛰️",c1:"#0a2418",c2:"#14532d",c3:"#2f7d4f",accent:"#d9f99d",accent2:"#ecfccb",deco:"bokeh"},
+ {name:"ကမ်းခြေပြာ",icon:"🏖️",c1:"#042f3e",c2:"#0e7490",c3:"#22b8cf",accent:"#fde68a",accent2:"#ffffff",deco:"waves"},
+ {name:"မီးပုံးနီ",icon:"🪔",c1:"#30040a",c2:"#991b1b",c3:"#dc2626",accent:"#fde68a",accent2:"#fecaca",deco:"lanterns"}
+];
+const PHOTOS=[
+ {name:"မီးပန်းမြို့",file:"bg/fireworks-city.jpg"},
+ {name:"မီးပန်း",file:"bg/fireworks-night.jpg"},
+ {name:"မီးပုံးပျံ",file:"bg/sky-lanterns.jpg"},
+ {name:"မီးပုံးနီ",file:"bg/red-lanterns.jpg"},
+ {name:"ရွှေအလင်း",file:"bg/gold-bokeh.jpg"},
+ {name:"ရွှေမီးလုံး",file:"bg/gold-lights.jpg"},
+ {name:"ခရစ္စမတ်",file:"bg/christmas-tree.jpg"},
+ {name:"ခရစ္စမတ်မီး",file:"bg/christmas-bokeh.jpg"},
+ {name:"ပန်းချယ်ရီ",file:"bg/sakura-close.jpg"},
+ {name:"ချယ်ရီပွင့်",file:"bg/sakura-sky.jpg"},
+ {name:"ပူဖောင်း",file:"bg/balloons-confetti.jpg"},
+ {name:"ရေပန်း",file:"bg/water-splash.jpg"},
+ {name:"နေဝင်တောင်",file:"bg/sunset-mountains.jpg"},
+ {name:"မီးရှူးတိုင်",file:"bg/sparkler.jpg"},
+ {name:"ပုဂံနေဝင်",file:"bg/bagan-sunset.jpg"},
+ {name:"ရွှေတိဂုံည",file:"bg/shwedagon-night.jpg"},
+ {name:"အင်းလေးကန်",file:"bg/inle-lake.jpg"},
+ {name:"ပိတောက်ပန်း",file:"bg/padauk-flowers.jpg"},
+ {name:"ကြာပန်းကန်",file:"bg/lotus-pond.jpg"},
+ {name:"တောင်တန်းမြူ",file:"bg/misty-mountains.jpg"},
+ {name:"ပုဂံနေထွက်",file:"bg/bagan-sunrise.jpg"},
+ {name:"ဦးပိန်တံတား",file:"bg/ubein-bridge.jpg"},
+ {name:"ကျိုက်ထီးရိုး",file:"bg/kyaiktiyo.jpg"},
+ {name:"ရွှေစည်းခုံ",file:"bg/shwezigon.jpg"},
+ {name:"မန္တလေးနန်းတော်",file:"bg/mandalay-palace.jpg"},
+ {name:"ငပလီကမ်းခြေ",file:"bg/ngapali-beach.jpg"},
+ {name:"ကလောတောင်တန်း",file:"bg/kalaw-hills.jpg"},
+ {name:"ဧရာဝတီလှေ",file:"bg/ayeyarwady-boat.jpg"},
+ {name:"သင်္ကြန်ပွဲ",file:"bg/thingyan-festival.jpg"},
+ {name:"တန်ဆောင်တိုင်မီးပုံးပျံ",file:"bg/tazaungdaing-balloons.jpg"},
+ {name:"ကထိန်ပွဲ",file:"bg/kathina-festival.jpg"},
+ {name:"မွေးနေ့ကိတ်",file:"bg/birthday-cake.jpg"}
+];
+
+// Added 30 curated one-click design presets (6 styles × 5 designs).
+const EXTRA_THEMES=[
+ {"name":"အနက်ရွှေ ဂန္ထဝင်","icon":"💎","c1":"#08090d","c2":"#24201b","c3":"#6b552d","accent":"#d4af37","accent2":"#fff0bd","deco":"stars","group":"Luxury & Elegant","bg":4},
+ {"name":"Champagne Pearl","icon":"🥂","c1":"#3c3028","c2":"#8d765b","c3":"#e4d4b5","accent":"#f3dca2","accent2":"#fff8e9","deco":"bokeh","group":"Luxury & Elegant","bg":5},
+ {"name":"Royal Navy","icon":"👑","c1":"#07172d","c2":"#12345a","c3":"#315b82","accent":"#d7b45a","accent2":"#fff0c2","deco":"mandala","group":"Luxury & Elegant","bg":4},
+ {"name":"Emerald Luxe","icon":"✦","c1":"#03251f","c2":"#075344","c3":"#1c8065","accent":"#d6b45b","accent2":"#e7fff3","deco":"stars","group":"Luxury & Elegant","bg":5},
+ {"name":"Rose Gold Prestige","icon":"🌹","c1":"#351321","c2":"#78354b","c3":"#bd7884","accent":"#e8b88c","accent2":"#ffe9d9","deco":"petals","group":"Luxury & Elegant","bg":8},
+ {"name":"ချယ်ရီပန်းနု","icon":"🌸","c1":"#4b1839","c2":"#a84c79","c3":"#e7a4bd","accent":"#ffe0ed","accent2":"#fff6fa","deco":"petals","group":"Floral & Nature","bg":9},
+ {"name":"Lotus Serenity","icon":"🪷","c1":"#123b3c","c2":"#397c78","c3":"#9ac8b4","accent":"#f0d9a1","accent2":"#f5fff6","deco":"petals","group":"Floral & Nature","bg":18},
+ {"name":"Padauk Blossom","icon":"🌼","c1":"#49320a","c2":"#9b711a","c3":"#d6aa38","accent":"#ffe28a","accent2":"#fff6d4","deco":"petals","group":"Floral & Nature","bg":17},
+ {"name":"Misty Mountain","icon":"⛰️","c1":"#142d3b","c2":"#426b78","c3":"#a7c2c2","accent":"#e6e6d4","accent2":"#f6ffff","deco":"waves","group":"Floral & Nature","bg":19},
+ {"name":"Sakura Dream","icon":"🌺","c1":"#40233d","c2":"#93617e","c3":"#d9a5b6","accent":"#f6d9e5","accent2":"#fff5f8","deco":"bokeh","group":"Floral & Nature","bg":8},
+ {"name":"Candy Pop","icon":"🍭","c1":"#4a1c69","c2":"#b13c91","c3":"#ff8bb5","accent":"#ffe16b","accent2":"#fff4fa","deco":"bokeh","group":"Cute & Cartoon","bg":10},
+ {"name":"Birthday Confetti","icon":"🎉","c1":"#32115d","c2":"#8143b8","c3":"#e65d9c","accent":"#ffe47a","accent2":"#fff2d7","deco":"fireworks","group":"Cute & Cartoon","bg":31},
+ {"name":"Blue Balloon","icon":"🎈","c1":"#123b72","c2":"#3986c9","c3":"#8bd6f0","accent":"#ffe28a","accent2":"#f2fbff","deco":"waves","group":"Cute & Cartoon","bg":10},
+ {"name":"Peachy Smile","icon":"😊","c1":"#6c2d26","c2":"#c66a50","c3":"#f2b48a","accent":"#ffe4a9","accent2":"#fff4e8","deco":"bokeh","group":"Cute & Cartoon","bg":10},
+ {"name":"Lavender Dream","icon":"🦄","c1":"#30235f","c2":"#7958a8","c3":"#c6a5e8","accent":"#f7d5ff","accent2":"#fff8ff","deco":"stars","group":"Cute & Cartoon","bg":9},
+ {"name":"ရွှေမြန်မာ့အနုပညာ","icon":"🛕","c1":"#2d1b06","c2":"#755018","c3":"#bd8a2d","accent":"#f4d16d","accent2":"#fff1b8","deco":"mandala","group":"Myanmar Traditional","bg":15},
+ {"name":"ပုဂံရွှေနေဝင်","icon":"🌅","c1":"#3b1d08","c2":"#8d4514","c3":"#d58a30","accent":"#ffe19a","accent2":"#fff2d7","deco":"mandala","group":"Myanmar Traditional","bg":14},
+ {"name":"သင်္ကန်းရောင် ရွှေ","icon":"🙏","c1":"#3c210b","c2":"#87521c","c3":"#c28b39","accent":"#f5d58a","accent2":"#fff2d3","deco":"mandala","group":"Myanmar Traditional","bg":22},
+ {"name":"တော်ဝင်နန်းတော်","icon":"🏯","c1":"#28130a","c2":"#70401d","c3":"#b88745","accent":"#f0d18b","accent2":"#fff4d9","deco":"lanterns","group":"Myanmar Traditional","bg":24},
+ {"name":"မီးပုံးပျံည","icon":"🏮","c1":"#260d2a","c2":"#711d48","c3":"#b64b56","accent":"#f4cf79","accent2":"#fff0bd","deco":"lanterns","group":"Myanmar Traditional","bg":29},
+ {"name":"Arctic Minimal","icon":"❄️","c1":"#142536","c2":"#36546c","c3":"#91b2c6","accent":"#e4f1f7","accent2":"#ffffff","deco":"waves","group":"Minimal & Modern","bg":19},
+ {"name":"Sage Calm","icon":"🌿","c1":"#1d352d","c2":"#567b68","c3":"#a9c4a9","accent":"#e5d7a5","accent2":"#f8fff2","deco":"petals","group":"Minimal & Modern","bg":26},
+ {"name":"Monochrome","icon":"◼️","c1":"#101114","c2":"#34383f","c3":"#747b84","accent":"#e6e6e6","accent2":"#ffffff","deco":"stars","group":"Minimal & Modern","bg":-1},
+ {"name":"Soft Sand","icon":"☀️","c1":"#514536","c2":"#9b876b","c3":"#d9c8a8","accent":"#f4e3bf","accent2":"#fffaf0","deco":"bokeh","group":"Minimal & Modern","bg":20},
+ {"name":"Ocean Breeze","icon":"🌊","c1":"#082d43","c2":"#12637a","c3":"#5db7c0","accent":"#d6f1e9","accent2":"#f3ffff","deco":"waves","group":"Minimal & Modern","bg":25},
+ {"name":"Velvet Romance","icon":"❤️","c1":"#3b1024","c2":"#8d2145","c3":"#cf5975","accent":"#f5c5a5","accent2":"#fff0e8","deco":"petals","group":"Love & Anniversary","bg":8},
+ {"name":"Blush Promise","icon":"💗","c1":"#642c43","c2":"#bd718a","c3":"#edb2bd","accent":"#ffe1e5","accent2":"#fff8f8","deco":"petals","group":"Love & Anniversary","bg":9},
+ {"name":"Midnight Love","icon":"🌙","c1":"#11152f","c2":"#382b62","c3":"#754c83","accent":"#f2c9a4","accent2":"#fff0dc","deco":"stars","group":"Love & Anniversary","bg":13},
+ {"name":"Forever Rose","icon":"🌹","c1":"#3b1018","c2":"#8f2636","c3":"#d66a70","accent":"#f5d28d","accent2":"#fff1dc","deco":"petals","group":"Love & Anniversary","bg":17},
+ {"name":"Golden Anniversary","icon":"💍","c1":"#30220d","c2":"#73541c","c3":"#c49b48","accent":"#f4dc9c","accent2":"#fff8e7","deco":"mandala","group":"Love & Anniversary","bg":5}
+];
+THEMES.push(...EXTRA_THEMES);
+const bgImages=PHOTOS.map(ph=>{const im=new Image();im.onload=()=>draw();im.src=ph.file;return im;});
+const $=id=>document.getElementById(id);
+const FRAMES=[
+ {name:"ခရစ္စမတ် နီရွှေ",icon:"🎄",c1:"#2a0505",c2:"#6d0f14",c3:"#a31621",accent:"#d4af37",accent2:"#ffe9a8",ribbon:"#c8102e",deco:"snow",kind:"christmas"},
+ {name:"နှစ်သစ် နက်ပြာရွှေ",icon:"🎆",c1:"#030b24",c2:"#0b2a5b",c3:"#17457e",accent:"#d4af37",accent2:"#ffe9a8",ribbon:"#123a7a",deco:"fireworks",kind:"newyear"},
+ {name:"သင်္ကြန် ပြာရွှေ",icon:"💦",c1:"#04384a",c2:"#07708f",c3:"#0ea5c6",accent:"#f5d76e",accent2:"#fff3c4",ribbon:"#0891b2",deco:"waves",kind:"thingyan"},
+ {name:"မွေးနေ့ ပန်းရွှေ",icon:"🎂",c1:"#4a0e33",c2:"#8f2458",c3:"#d65d92",accent:"#f5d76e",accent2:"#ffd9e8",ribbon:"#d6336c",deco:"petals",kind:"birthday"},
+ {name:"မင်္ဂလာ ဖြူရွှေ",icon:"💍",c1:"#3d2c14",c2:"#7a5c2e",c3:"#c9a45c",accent:"#e8c766",accent2:"#fff8e6",ribbon:"#b8912a",deco:"petals",kind:"wedding"},
+ {name:"ရွှေ Mandala",icon:"🪷",c1:"#170833",c2:"#3b1470",c3:"#5b21b6",accent:"#e8c766",accent2:"#ffe9a8",ribbon:"#6d28d9",deco:"mandala",kind:"mandala"},
+ {name:"သင်္ကြန် ပိတောက်ရေ",icon:"🌼",c1:"#05334d",c2:"#0b6e8f",c3:"#19a7c9",accent:"#f5d76e",accent2:"#fef9c3",ribbon:"#f59e0b",deco:"waves",kind:"thingyanFest"},
+ {name:"တန်ဆောင်တိုင် မီးပုံး",icon:"🏮",c1:"#20041f",c2:"#6d0f2e",c3:"#b91c1c",accent:"#fde68a",accent2:"#ffe9a8",ribbon:"#dc2626",deco:"lanterns",kind:"tazaungdaing"},
+ {name:"မွေးနေ့ပါတီ",icon:"🎉",c1:"#2a0a4a",c2:"#6d28d9",c3:"#db2777",accent:"#fde68a",accent2:"#fbcfe8",ribbon:"#ec4899",deco:"fireworks",kind:"birthdayParty"},
+ {name:"ရွှေမြန်မာ",icon:"🛕",c1:"#2b1d05",c2:"#6b4e0e",c3:"#a67c1a",accent:"#f5d76e",accent2:"#fff3c4",ribbon:"#b8912a",deco:"mandala",kind:"myanmarGold"}
+];
+const SIZES={"45":[1080,1350],"11":[1080,1080],"916":[1080,1920]};
+const state={theme:0,photo:null,bg:0,mode:"card",frame:0,size:"45",viewOnly:false,ready:false,suppressSave:false};
+const canvas=$("card"),ctx=canvas.getContext("2d");
+let W=1080,H=1350;
+
+function toast(t){const el=$("toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",2600);}
+// UI accent colour follows the selected theme / frame (Watson)
+function applyAccent(){const t=state.mode==="frame"?FRAMES[state.frame]:THEMES[state.theme];
+ document.documentElement.style.setProperty("--accent",t.accent);
+ document.documentElement.style.setProperty("--accent2",t.accent2);}
+
+// deterministic pseudo-random for decorations
+function rng(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
+function hexA(hex,a){const n=parseInt(hex.slice(1),16);return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")";}
+function glowOrb(x,y,rad,color,a){const g=ctx.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,hexA(color,a));g.addColorStop(1,hexA(color,0));ctx.fillStyle=g;ctx.fillRect(x-rad,y-rad,rad*2,rad*2);}
+function sparkle(x,y,size,color,a){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y-size);ctx.quadraticCurveTo(x,y,x+size,y);ctx.quadraticCurveTo(x,y,x,y+size);ctx.quadraticCurveTo(x,y,x-size,y);ctx.quadraticCurveTo(x,y,x,y-size);ctx.fill();ctx.restore();}
+function patternOverlay(theme){
+ ctx.save();ctx.fillStyle=theme.accent;
+ for(let y=70;y<H;y+=64)for(let x=70+((y/64)%2)*32;x<W;x+=64){
+  ctx.globalAlpha=.05;ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillRect(-4,-4,8,8);ctx.restore();}
+ ctx.restore();
+}
+function drawDeco(theme){
+ const r=rng(theme.deco.length*977+state.theme*131+7);
+ ctx.save();
+ // ambient glows + bokeh base for every theme
+ glowOrb(160,180,430,theme.accent2,.20);glowOrb(W-140,320,470,theme.accent,.16);
+ glowOrb(W/2,H-120,560,theme.c3,.30);glowOrb(120,H-260,360,theme.accent2,.12);
+ for(let i=0;i<34;i++){const x=r()*W,y=r()*H,rad=14+r()*74;
+  const g=ctx.createRadialGradient(x,y,0,x,y,rad);
+  g.addColorStop(0,hexA(i%2?theme.accent:theme.accent2,.10+r()*.10));g.addColorStop(1,hexA(theme.accent,0));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();}
+ patternOverlay(theme);
+ if(theme.deco==="fireworks"){
+  const cols=[theme.accent,theme.accent2,"#ffffff",theme.accent];
+  for(let f=0;f<9;f++){const cx=110+r()*(W-220),cy=100+r()*620,rad=80+r()*160,col=cols[f%cols.length];
+   glowOrb(cx,cy,rad*1.25,col,.22);
+   for(let ring=0;ring<2;ring++){const rr=rad*(ring?.62:1),n=ring?14:22;
+    ctx.strokeStyle=col;ctx.globalAlpha=ring?.55:.9;ctx.lineWidth=ring?3:4.5;ctx.lineCap="round";
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2+r()*.25;
+     ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*rr*.22,cy+Math.sin(a)*rr*.22);
+     ctx.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);ctx.stroke();
+     ctx.beginPath();ctx.fillStyle=col;ctx.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,ring?4:6,0,7);ctx.fill();}}
+   sparkle(cx,cy,16,"#ffffff",.95);}
+  for(let i=0;i<90;i++)sparkle(r()*W,r()*H,4+r()*9,theme.accent2,.35+r()*.6);
+ }else if(theme.deco==="mandala"){
+  const mandala=(cx,cy,rad,a)=>{ctx.save();ctx.translate(cx,cy);ctx.globalAlpha=a;
+   for(let ring=0;ring<4;ring++){const rr=rad*(.35+ring*.21);
+    ctx.strokeStyle=ring%2?theme.accent2:theme.accent;ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(0,0,rr,0,7);ctx.stroke();
+    const n=12+ring*6;
+    for(let i=0;i<n;i++){ctx.save();ctx.rotate(i/n*Math.PI*2);
+     ctx.beginPath();ctx.ellipse(0,-rr,rr*.10,rr*.20,0,0,7);ctx.stroke();
+     ctx.beginPath();ctx.fillStyle=theme.accent;ctx.arc(0,-rr,4,0,7);ctx.fill();ctx.restore();}}
+   ctx.restore();};
+  mandala(W/2,300,300,.5);mandala(90,H-170,190,.4);mandala(W-90,H-170,190,.4);mandala(W/2,H-60,240,.28);
+  for(let i=0;i<130;i++)sparkle(r()*W,r()*H,3+r()*8,theme.accent2,.3+r()*.65);
+ }else if(theme.deco==="lanterns"){
+  for(let i=0;i<9;i++){const x=90+i*(W-180)/8+(r()-.5)*36,top=54+((i%3)*46),ly=top+120+r()*70;
+   ctx.strokeStyle=hexA(theme.accent,.75);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,ly-58);ctx.stroke();
+   glowOrb(x,ly,118,theme.accent,.30);
+   const lg=ctx.createRadialGradient(x-16,ly-24,8,x,ly,66);
+   lg.addColorStop(0,"#fff7d6");lg.addColorStop(.45,theme.accent);lg.addColorStop(1,theme.c2);
+   ctx.fillStyle=lg;ctx.beginPath();ctx.ellipse(x,ly,50,62,0,0,7);ctx.fill();
+   ctx.strokeStyle=hexA(theme.c1,.5);ctx.lineWidth=2;
+   for(const off of[-32,-16,0,16,32]){ctx.beginPath();ctx.ellipse(x,ly,Math.abs(off)+8,62,0,0,7);ctx.stroke();}
+   ctx.fillStyle=theme.accent;ctx.fillRect(x-24,ly-70,48,12);ctx.fillRect(x-24,ly+58,48,12);
+   ctx.strokeStyle=theme.accent2;ctx.lineWidth=3;
+   for(const off of[-14,0,14]){ctx.beginPath();ctx.moveTo(x+off,ly+70);ctx.lineTo(x+off,ly+112);ctx.stroke();}
+   sparkle(x,ly,13,"#ffffff",.9);}
+  for(let i=0;i<80;i++)sparkle(r()*W,300+r()*(H-300),3+r()*7,theme.accent2,.25+r()*.55);
+ }else if(theme.deco==="petals"){
+  for(let i=0;i<85;i++){const x=r()*W,y=r()*H,size=13+r()*30;
+   ctx.save();ctx.translate(x,y);ctx.rotate(r()*Math.PI*2);ctx.globalAlpha=.28+r()*.55;
+   const pg=ctx.createLinearGradient(0,-size,0,size);pg.addColorStop(0,"#fff1f6");pg.addColorStop(1,theme.accent);
+   ctx.fillStyle=pg;ctx.beginPath();ctx.moveTo(0,-size);
+   ctx.bezierCurveTo(size*.85,-size*.45,size*.6,size*.75,0,size);
+   ctx.bezierCurveTo(-size*.6,size*.75,-size*.85,-size*.45,0,-size);ctx.fill();ctx.restore();}
+  for(let i=0;i<7;i++){const x=110+r()*(W-220),y=110+r()*(H-220);
+   for(let p=0;p<5;p++){ctx.save();ctx.translate(x,y);ctx.rotate(p/5*Math.PI*2);ctx.globalAlpha=.8;
+    ctx.fillStyle=theme.accent;ctx.beginPath();ctx.ellipse(0,-30,18,32,0,0,7);ctx.fill();ctx.restore();}
+   ctx.beginPath();ctx.fillStyle="#fde68a";ctx.arc(x,y,13,0,7);ctx.fill();}
+ }else if(theme.deco==="bokeh"||theme.deco==="stars"){
+  for(let i=0;i<70;i++){const x=r()*W,y=r()*H,rad=8+r()*58;
+   ctx.strokeStyle=hexA(theme.accent2,.20+r()*.3);ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.stroke();glowOrb(x,y,rad,theme.accent,.10);}
+  for(let i=0;i<190;i++)sparkle(r()*W,r()*H,3+r()*10,i%3?"#ffffff":theme.accent2,.3+r()*.7);
+  // shooting stars
+  ctx.lineCap="round";
+  for(let i=0;i<5;i++){const x=140+r()*(W-380),y=110+r()*430;
+   const lg=ctx.createLinearGradient(x,y,x+190,y+86);lg.addColorStop(0,"rgba(255,255,255,.95)");lg.addColorStop(1,"rgba(255,255,255,0)");
+   ctx.strokeStyle=lg;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+190,y+86);ctx.stroke();sparkle(x,y,15,"#ffffff",1);}
+ }else if(theme.deco==="snow"){
+  for(let i=0;i<210;i++){ctx.globalAlpha=.3+r()*.7;ctx.fillStyle="#ffffff";
+   ctx.beginPath();ctx.arc(r()*W,r()*H,2+r()*6.5,0,7);ctx.fill();}
+  const flake=(x,y,size,a)=>{ctx.save();ctx.translate(x,y);ctx.globalAlpha=a;ctx.strokeStyle="#ffffff";ctx.lineWidth=4;ctx.lineCap="round";
+   for(let i=0;i<6;i++){ctx.save();ctx.rotate(i*Math.PI/3);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-size);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-size*.62);ctx.lineTo(-size*.26,-size*.86);ctx.moveTo(0,-size*.62);ctx.lineTo(size*.26,-size*.86);ctx.stroke();ctx.restore();}
+   ctx.restore();};
+  for(let i=0;i<16;i++)flake(80+r()*(W-160),90+r()*(H-180),20+r()*30,.35+r()*.55);
+  // snowy hills
+  for(const[base,col,a]of[[H-190,"#ffffff",.16],[H-120,"#ffffff",.24]]){ctx.globalAlpha=a;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,H);
+   for(let x=0;x<=W;x+=20)ctx.lineTo(x,base+Math.sin(x/170)*44+Math.sin(x/63)*13);ctx.lineTo(W,H);ctx.fill();}
+ }else if(theme.deco==="waves"){
+  for(let row=0;row<8;row++){const base=H-430+row*58;
+   ctx.globalAlpha=.10+row*.045;ctx.fillStyle=row%2?theme.accent:theme.accent2;ctx.beginPath();ctx.moveTo(0,H);
+   for(let x=0;x<=W;x+=14)ctx.lineTo(x,base+Math.sin(x/105+row*1.25)*34+Math.sin(x/47+row)*10);
+   ctx.lineTo(W,H);ctx.fill();
+   ctx.globalAlpha=.35;ctx.strokeStyle="#ffffff";ctx.lineWidth=3;ctx.beginPath();
+   for(let x=0;x<=W;x+=14){const y=base+Math.sin(x/105+row*1.25)*34+Math.sin(x/47+row)*10;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();}
+  for(let i=0;i<95;i++){const x=r()*W,y=r()*(H-260),rad=3+r()*13;
+   ctx.globalAlpha=.3+r()*.55;ctx.strokeStyle="#ffffff";ctx.lineWidth=2.5;
+   ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.stroke();
+   ctx.beginPath();ctx.fillStyle="#ffffff";ctx.arc(x-rad*.35,y-rad*.35,Math.max(1.6,rad*.18),0,7);ctx.fill();}
+ }
+ // vignette
+ const v=ctx.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,H*.78);
+ v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.42)");
+ ctx.globalAlpha=1;ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+ ctx.restore();ctx.globalAlpha=1;
+}
+function cornerFlourish(x,y,sx,sy,theme){
+ ctx.save();ctx.translate(x,y);ctx.scale(sx,sy);
+ ctx.strokeStyle=theme.accent;ctx.lineWidth=5;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(0,118);ctx.quadraticCurveTo(0,0,118,0);ctx.stroke();
+ ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,84);ctx.quadraticCurveTo(0,0,84,0);ctx.stroke();
+ // spiral scroll
+ ctx.beginPath();for(let a=0;a<Math.PI*4.4;a+=.18){const rad=34-a*2.1,px=58+Math.cos(a)*rad,py=58+Math.sin(a)*rad;a===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.stroke();
+ // leaves
+ ctx.fillStyle=theme.accent;
+ for(const[ lx,ly,rot]of[[128,10,.5],[10,128,1.1],[96,34,.9],[34,96,1.4]]){
+  ctx.save();ctx.translate(lx,ly);ctx.rotate(rot);ctx.beginPath();ctx.ellipse(0,0,9,22,0,0,7);ctx.fill();ctx.restore();}
+ ctx.save();ctx.translate(0,0);ctx.rotate(Math.PI/4);ctx.fillRect(-11,-11,22,22);ctx.restore();
+ sparkle(58,58,14,theme.accent2,.95);
+ ctx.restore();
+}
+function ornateFrame(theme){
+ const fg=ctx.createLinearGradient(0,0,W,H);
+ fg.addColorStop(0,theme.accent);fg.addColorStop(.5,theme.accent2);fg.addColorStop(1,theme.accent);
+ const FB=H-96; // frame bottom — footer sits below/outside the frame
+ ctx.strokeStyle=fg;ctx.lineWidth=7;ctx.strokeRect(38,38,W-76,FB-38);
+ ctx.lineWidth=2;ctx.strokeRect(58,58,W-116,FB-116);
+ ctx.lineWidth=1.2;ctx.globalAlpha=.65;ctx.strokeRect(70,70,W-140,FB-140);ctx.globalAlpha=1;
+ cornerFlourish(38,38,1,1,theme);cornerFlourish(W-38,38,-1,1,theme);
+ cornerFlourish(38,FB,1,-1,theme);cornerFlourish(W-38,FB,-1,-1,theme);
+ // edge diamonds
+ ctx.fillStyle=theme.accent;
+ for(const[x,y]of[[W/2,38],[W/2,FB],[38,(38+FB)/2],[W-38,(38+FB)/2]]){
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillRect(-12,-12,24,24);
+  ctx.fillStyle=theme.c1;ctx.fillRect(-5,-5,10,10);ctx.restore();ctx.fillStyle=theme.accent;}
+}
+function ornamentDivider(cx,y,theme){
+ const lg=ctx.createLinearGradient(cx-210,y,cx+210,y);
+ lg.addColorStop(0,hexA(theme.accent,0));lg.addColorStop(.5,theme.accent);lg.addColorStop(1,hexA(theme.accent,0));
+ ctx.fillStyle=lg;ctx.fillRect(cx-210,y-2,420,4);
+ ctx.save();ctx.translate(cx,y);ctx.rotate(Math.PI/4);ctx.fillStyle=theme.accent;ctx.fillRect(-13,-13,26,26);
+ ctx.fillStyle=theme.accent2;ctx.fillRect(-6,-6,12,12);ctx.restore();
+ sparkle(cx-238,y,12,theme.accent2,.95);sparkle(cx+238,y,12,theme.accent2,.95);
+}
+
+function wrapText(text,maxWidth){
+ const lines=[];let line="";
+ const pushWord=w=>{
+  if(ctx.measureText(w).width<=maxWidth){
+   const test=line?line+" "+w:w;
+   if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=w;}else line=test;
+   return;
+  }
+  // very long unspaced word: break by grapheme so it never overflows
+  if(line){lines.push(line);line="";}
+  const parts=(typeof Intl!=="undefined"&&Intl.Segmenter)
+   ?Array.from(new Intl.Segmenter("my",{granularity:"grapheme"}).segment(w),x=>x.segment)
+   :Array.from(w);
+  for(const part of parts){
+   if(ctx.measureText(line+part).width>maxWidth&&line){lines.push(line);line=part;}
+   else line+=part;
+  }
+ };
+ for(const para of String(text).split(/\n+/)){
+  if(line){lines.push(line);line="";}
+  for(const w of para.split(/\s+/).filter(Boolean))pushWord(w);
+ }
+ if(line)lines.push(line);return lines;
+}
+
+function drawBgPhoto(img,blurPx){
+ const sc=Math.max(W/img.naturalWidth,H/img.naturalHeight);
+ const dw=img.naturalWidth*sc,dh=img.naturalHeight*sc,dx=(W-dw)/2,dy=(H-dh)/2;
+ if(!blurPx){ctx.drawImage(img,dx,dy,dw,dh);return;}
+ // Downscale-then-upscale blur: works in every browser (ctx.filter does not),
+ // and preview canvas is the PNG canvas, so download matches exactly.
+ const sw=Math.max(48,Math.round(W/(1+blurPx*0.9)));
+ const sh=Math.round(sw*H/W);
+ const off=document.createElement("canvas");off.width=sw;off.height=sh;
+ const octx=off.getContext("2d");
+ const osc=Math.max(sw/img.naturalWidth,sh/img.naturalHeight);
+ octx.imageSmoothingEnabled=true;octx.imageSmoothingQuality="high";
+ octx.drawImage(img,(sw-img.naturalWidth*osc)/2,(sh-img.naturalHeight*osc)/2,img.naturalWidth*osc,img.naturalHeight*osc);
+ // second pass softens further
+ const off2=document.createElement("canvas");off2.width=sw;off2.height=sh;
+ const o2=off2.getContext("2d");o2.imageSmoothingEnabled=true;o2.imageSmoothingQuality="high";
+ o2.drawImage(off,0,0);
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+ const over=blurPx*2; // overscan so blurred edges never show a light rim
+ ctx.drawImage(off2,-over,-over,W+over*2,H+over*2);
+ ctx.restore();
+}
+function outlinedText(text,x,y,outlineWidth){
+ ctx.save();ctx.lineJoin="round";ctx.miterLimit=2;
+ ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=outlineWidth;
+ ctx.strokeText(text,x,y);ctx.restore();
+ ctx.fillText(text,x,y);
+}
+
+function goldGrad(x0,y0,x1,y1,f){const g=ctx.createLinearGradient(x0,y0,x1,y1);
+ g.addColorStop(0,"#8a6414");g.addColorStop(.28,f.accent2);g.addColorStop(.52,f.accent);g.addColorStop(.76,"#fff3c4");g.addColorStop(1,"#8a6414");return g;}
+function drawBow(cx,cy,sc,color,accent){
+ ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);
+ ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=18;ctx.shadowOffsetY=8;
+ for(const dir of[-1,1]){
+  const g=ctx.createLinearGradient(dir*170,-70,0,60);
+  g.addColorStop(0,hexA(color,.72));g.addColorStop(.5,color);g.addColorStop(1,hexA(color,.6));
+  ctx.fillStyle=g;ctx.beginPath();
+  ctx.moveTo(0,0);ctx.bezierCurveTo(dir*70,-88,dir*185,-92,dir*196,-30);
+  ctx.bezierCurveTo(dir*205,32,dir*80,58,0,14);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=accent;ctx.lineWidth=4;ctx.stroke();
+  // ribbon tails
+  ctx.beginPath();ctx.moveTo(dir*18,18);ctx.lineTo(dir*92,34);ctx.lineTo(dir*70,118);ctx.lineTo(dir*34,84);ctx.lineTo(dir*8,122);ctx.closePath();ctx.fill();ctx.stroke();
+  // fold lines
+  ctx.strokeStyle="rgba(0,0,0,.28)";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(dir*16,-6);ctx.quadraticCurveTo(dir*105,-44,dir*182,-34);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(dir*16,8);ctx.quadraticCurveTo(dir*105,24,dir*184,-8);ctx.stroke();
+ }
+ const kg=ctx.createRadialGradient(-12,-16,6,0,0,52);
+ kg.addColorStop(0,"#ffffff");kg.addColorStop(.35,accent);kg.addColorStop(1,hexA(color,.85));
+ ctx.fillStyle=kg;ctx.beginPath();ctx.ellipse(0,0,44,38,0,0,7);ctx.fill();
+ ctx.strokeStyle=accent;ctx.lineWidth=4;ctx.stroke();
+ ctx.restore();
+}
+function drawBauble(x,y,r,color,accent){
+ ctx.save();ctx.strokeStyle=accent;ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(x,y-r-74);ctx.lineTo(x,y-r-8);ctx.stroke();
+ ctx.fillStyle=accent;ctx.fillRect(x-15,y-r-16,30,18);
+ glowOrb(x,y,r*1.7,color,.32);
+ const g=ctx.createRadialGradient(x-r*.38,y-r*.42,r*.1,x,y,r);
+ g.addColorStop(0,"#ffffff");g.addColorStop(.32,color);g.addColorStop(1,"rgba(0,0,0,.55)");
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+ ctx.strokeStyle=accent;ctx.lineWidth=3;ctx.stroke();
+ ctx.save();ctx.beginPath();ctx.arc(x,y,r-3,0,7);ctx.clip();
+ ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=3;
+ for(let i=0;i<6;i++){ctx.save();ctx.translate(x,y);ctx.rotate(i*Math.PI/3);
+  ctx.beginPath();ctx.moveTo(0,-r*.72);ctx.lineTo(0,r*.72);ctx.stroke();ctx.restore();}
+ ctx.beginPath();ctx.arc(x,y,r*.55,0,7);ctx.stroke();ctx.restore();
+ sparkle(x-r*.36,y-r*.42,r*.28,"#ffffff",.95);ctx.restore();
+}
+function drawGift(x,y,s,c1,c2){
+ ctx.save();ctx.translate(x,y);
+ ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=16;ctx.shadowOffsetY=8;
+ ctx.fillStyle=c1;ctx.fillRect(-s,-s*.62,s*2,s*1.24);
+ ctx.fillStyle=c2;ctx.fillRect(-s*1.08,-s*.92,s*2.16,s*.34);
+ ctx.fillRect(-s*.14,-s*.92,s*.28,s*1.54);
+ ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=3;ctx.strokeRect(-s,-s*.62,s*2,s*1.24);
+ ctx.shadowBlur=0;drawBow(0,-s*1.02,s/95,c2,c2);ctx.restore();
+}
+function drawBalloon(x,y,r,color){
+ ctx.save();glowOrb(x,y,r*1.55,color,.30);
+ const g=ctx.createRadialGradient(x-r*.35,y-r*.45,r*.1,x,y,r*1.25);
+ g.addColorStop(0,"#ffffff");g.addColorStop(.35,color);g.addColorStop(1,"rgba(0,0,0,.42)");
+ ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,r,r*1.22,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.moveTo(x-11,y+r*1.22);ctx.lineTo(x+11,y+r*1.22);ctx.lineTo(x,y+r*1.42);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(x,y+r*1.42);ctx.bezierCurveTo(x-26,y+r*1.9,x+26,y+r*2.3,x-8,y+r*2.9);ctx.stroke();
+ sparkle(x-r*.38,y-r*.5,r*.3,"#ffffff",.9);ctx.restore();
+}
+function drawFlower(x,y,r,petal,center){
+ ctx.save();ctx.translate(x,y);
+ for(let i=0;i<6;i++){ctx.save();ctx.rotate(i*Math.PI/3);
+  const g=ctx.createLinearGradient(0,0,0,-r);g.addColorStop(0,petal);g.addColorStop(1,"#ffffff");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,-r*.62,r*.34,r*.62,0,0,7);ctx.fill();ctx.restore();}
+ const g=ctx.createRadialGradient(-r*.1,-r*.1,2,0,0,r*.34);
+ g.addColorStop(0,"#fff7d6");g.addColorStop(1,center);
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*.32,0,7);ctx.fill();ctx.restore();
+}
+function drawLeafCluster(x,y,sc,flip){
+ ctx.save();ctx.translate(x,y);ctx.scale(flip*sc,sc);
+ for(let i=0;i<9;i++){ctx.save();ctx.rotate(-.9+i*.24);
+  const g=ctx.createLinearGradient(0,0,120,0);g.addColorStop(0,"#14532d");g.addColorStop(1,"#22c55e");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(64,0,66,15,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(124,0);ctx.stroke();ctx.restore();}
+ ctx.restore();
+}
+function drawTree(x,y,s){
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle="#6b3a1f";ctx.fillRect(-14*s,86*s,28*s,44*s);
+ for(let i=0;i<4;i++){const w=(118-i*23)*s,top=(-118+i*48)*s;
+  const g=ctx.createLinearGradient(0,top,0,top+105*s);g.addColorStop(0,"#22c55e");g.addColorStop(1,"#14532d");
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,top);ctx.lineTo(w,top+108*s);ctx.lineTo(-w,top+108*s);ctx.closePath();ctx.fill();}
+ const cols=["#ef4444","#f5d76e","#ffffff","#f59e0b"];
+ const r=rng(42);
+ for(let i=0;i<26;i++){const yy=(-92+r()*190)*s,half=(118-(yy/s+118)/48*23)*s*.82;
+  ctx.fillStyle=cols[i%4];ctx.beginPath();ctx.arc((r()*2-1)*half,yy,7*s,0,7);ctx.fill();}
+ sparkle(0,-128*s,26*s,"#ffe9a8",1);ctx.restore();
+}
+function drawCake(x,y,s){
+ ctx.save();ctx.translate(x,y);
+ ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=16;ctx.shadowOffsetY=8;
+ ctx.fillStyle="#f472b6";ctx.beginPath();ctx.roundRect(-118,8,236,62,12);ctx.fill();
+ ctx.fillStyle="#f9a8d4";ctx.beginPath();ctx.roundRect(-92,-44,184,56,12);ctx.fill();
+ ctx.fillStyle="#fff1f6";ctx.beginPath();ctx.roundRect(-64,-92,128,52,12);ctx.fill();
+ ctx.fillStyle="#ffffff";
+ for(let x=-100;x<=100;x+=25){ctx.beginPath();ctx.arc(x,10,13,0,7);ctx.fill();}
+ for(const cx of[-38,0,38]){ctx.fillStyle="#fde68a";ctx.fillRect(cx-6,-140,12,48);
+  glowOrb(cx,-152,34,"#f59e0b",.55);
+  ctx.fillStyle="#f59e0b";ctx.beginPath();ctx.ellipse(cx,-154,9,16,0,0,7);ctx.fill();
+  ctx.fillStyle="#fff7d6";ctx.beginPath();ctx.ellipse(cx,-150,4.5,9,0,0,7);ctx.fill();}
+ ctx.shadowBlur=0;ctx.fillStyle="#d4af37";ctx.fillRect(-140,70,280,12);ctx.restore();
+}
+function drawRings(x,y,s){
+ ctx.save();ctx.translate(x,y);
+ for(const[ox,col]of[[-42,"#e8c766"],[42,"#f5d76e"]]){
+  ctx.strokeStyle=col;ctx.lineWidth=13*s;ctx.beginPath();ctx.arc(ox*s,18*s,52*s,0,7);ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=3*s;ctx.beginPath();ctx.arc(ox*s,18*s,58*s,Math.PI*1.15,Math.PI*1.65);ctx.stroke();}
+ // diamond
+ ctx.save();ctx.translate(42*s,-52*s);ctx.scale(s,s);
+ const g=ctx.createLinearGradient(0,-30,0,30);g.addColorStop(0,"#ffffff");g.addColorStop(1,"#93c5fd");
+ ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-30,-16);ctx.lineTo(-12,-34);ctx.lineTo(14,-34);ctx.lineTo(30,-16);ctx.lineTo(0,34);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#ffffff";ctx.lineWidth=3;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-30,-16);ctx.lineTo(30,-16);ctx.moveTo(-12,-34);ctx.lineTo(0,34);ctx.lineTo(14,-34);ctx.stroke();
+ ctx.restore();sparkle(42*s,-88*s,20*s,"#ffffff",1);ctx.restore();
+}
+function drawLotus(x,y,s,petal){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ for(const[rot,sc]of[[-.95,.78],[-.5,.94],[0,1.08],[.5,.94],[.95,.78]]){
+  ctx.save();ctx.rotate(rot);ctx.scale(sc,sc);
+  const g=ctx.createLinearGradient(0,20,0,-95);g.addColorStop(0,petal);g.addColorStop(1,"#ffffff");
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,24);
+  ctx.bezierCurveTo(-40,-18,-30,-78,0,-100);ctx.bezierCurveTo(30,-78,40,-18,0,24);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2.5;ctx.stroke();ctx.restore();}
+ ctx.fillStyle="#f5d76e";ctx.beginPath();ctx.ellipse(0,26,72,16,0,0,7);ctx.fill();ctx.restore();
+}
+function drawSkyLantern(x,y,s,color){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ glowOrb(0,0,86,color,.38);
+ const g=ctx.createRadialGradient(-14,-22,8,0,0,64);
+ g.addColorStop(0,"#fff7d6");g.addColorStop(.5,color);g.addColorStop(1,"rgba(0,0,0,.35)");
+ ctx.fillStyle=g;ctx.beginPath();
+ ctx.moveTo(-34,-46);ctx.quadraticCurveTo(0,-60,34,-46);
+ ctx.quadraticCurveTo(46,8,30,44);ctx.lineTo(-30,44);ctx.quadraticCurveTo(-46,8,-34,-46);ctx.fill();
+ ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=2.5;
+ for(const off of[-20,0,20]){ctx.beginPath();ctx.moveTo(off,-52);ctx.quadraticCurveTo(off*1.5,0,off,44);ctx.stroke();}
+ ctx.fillStyle="#7c2d12";ctx.fillRect(-30,44,60,9);
+ glowOrb(0,58,30,"#f59e0b",.6);
+ ctx.fillStyle="#f59e0b";ctx.beginPath();ctx.ellipse(0,58,7,12,0,0,7);ctx.fill();
+ ctx.fillStyle="#fff7d6";ctx.beginPath();ctx.ellipse(0,61,3.5,7,0,0,7);ctx.fill();
+ ctx.restore();
+}
+function drawOilLamp(x,y,s){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ glowOrb(0,-26,52,"#f59e0b",.5);
+ const g=ctx.createLinearGradient(0,0,0,34);g.addColorStop(0,"#b45309");g.addColorStop(1,"#451a03");
+ ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-52,-2);
+ ctx.quadraticCurveTo(0,40,52,-2);ctx.quadraticCurveTo(0,14,-52,-2);ctx.fill();
+ ctx.fillStyle="#f5d76e";ctx.beginPath();ctx.ellipse(0,-2,52,9,0,0,7);ctx.fill();
+ ctx.fillStyle="#f59e0b";ctx.beginPath();ctx.ellipse(0,-24,9,20,0,0,7);ctx.fill();
+ ctx.fillStyle="#fff7d6";ctx.beginPath();ctx.ellipse(0,-18,4.5,11,0,0,7);ctx.fill();
+ ctx.restore();
+}
+function drawPagoda(x,y,s){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=16;ctx.shadowOffsetY=8;
+ const g=ctx.createLinearGradient(0,-190,0,90);
+ g.addColorStop(0,"#ffe9a8");g.addColorStop(.55,"#d4af37");g.addColorStop(1,"#8a6414");
+ ctx.fillStyle=g;
+ // tiered terraces
+ for(const[w,ty]of[[150,62],[122,34],[94,6],[66,-22]]){
+  ctx.beginPath();ctx.moveTo(-w,ty+28);ctx.lineTo(-w+16,ty);ctx.lineTo(w-16,ty);ctx.lineTo(w,ty+28);ctx.closePath();ctx.fill();}
+ // bell dome + spire + hti umbrella
+ ctx.beginPath();ctx.moveTo(-46,-22);ctx.quadraticCurveTo(-44,-92,0,-104);
+ ctx.quadraticCurveTo(44,-92,46,-22);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(-13,-100);ctx.lineTo(0,-158);ctx.lineTo(13,-100);ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;
+ ctx.strokeStyle="#fff3c4";ctx.lineWidth=4;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(0,-158);ctx.lineTo(0,-186);ctx.stroke();
+ for(const[w,yy]of[[30,-168],[21,-179],[12,-189]]){
+  ctx.beginPath();ctx.moveTo(-w,yy);ctx.quadraticCurveTo(0,yy-13,w,yy);ctx.stroke();}
+ sparkle(0,-198,17,"#ffffff",1);
+ // terrace lights
+ ctx.fillStyle="#fff7d6";
+ for(const[lx,ly]of[[-128,66],[-64,66],[0,66],[64,66],[128,66],[-92,38],[92,38],[-58,10],[58,10]]){
+  ctx.beginPath();ctx.arc(lx,ly,5,0,7);ctx.fill();}
+ ctx.restore();
+}
+function drawBunting(x0,x1,y,sag){
+ const cols=["#ef4444","#f59e0b","#22c55e","#0ea5c6","#ec4899","#a78bfa"];
+ ctx.save();ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3.5;
+ ctx.beginPath();ctx.moveTo(x0,y);
+ ctx.quadraticCurveTo((x0+x1)/2,y+sag*2,x1,y);ctx.stroke();
+ const n=9;
+ for(let i=0;i<n;i++){const t=(i+.5)/n;
+  const px=(1-t)*(1-t)*x0+2*(1-t)*t*(x0+x1)/2+t*t*x1;
+  const py=(1-t)*(1-t)*y+2*(1-t)*t*(y+sag*2)+t*t*y;
+  ctx.fillStyle=cols[i%cols.length];ctx.beginPath();
+  ctx.moveTo(px-26,py);ctx.lineTo(px+26,py);ctx.lineTo(px,py+52);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2;ctx.stroke();}
+ ctx.restore();
+}
+function frameBottomDeco(f){
+ const y=H-132;
+ if(f.kind==="christmas"){
+  drawLeafCluster(70,y+30,1.15,1);drawLeafCluster(W-70,y+30,1.15,-1);
+  drawGift(168,y+18,72,"#a31621","#d4af37");drawBauble(300,y+52,44,"#c8102e",f.accent);
+  drawTree(W-185,y+14,.8);drawBauble(W-330,y+58,38,"#d4af37",f.accent2);
+  ctx.textAlign="center";ctx.font="700 92px Georgia,serif";
+  ctx.fillStyle=goldGrad(W/2-180,y,W/2+180,y+70,f);
+  ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=14;ctx.fillText("2027",W/2,y+88);ctx.shadowBlur=0;
+ }else if(f.kind==="newyear"){
+  drawBalloon(150,y-6,58,"#123a7a");drawBalloon(245,y+26,46,"#d4af37");
+  drawBalloon(W-150,y-6,58,"#b91c4a");drawBalloon(W-245,y+26,46,"#0ea5c6");
+  drawGift(W/2-215,y+34,54,"#0b2a5b","#d4af37");drawGift(W/2+215,y+34,54,"#6d0f2e","#f5d76e");
+  ctx.textAlign="center";ctx.font="700 118px Georgia,serif";
+  ctx.fillStyle=goldGrad(W/2-230,y,W/2+230,y+80,f);
+  ctx.shadowColor="rgba(212,175,55,.8)";ctx.shadowBlur=26;ctx.fillText("2027",W/2,y+92);ctx.shadowBlur=0;
+ }else if(f.kind==="thingyan"){
+  drawLeafCluster(66,y+44,1.2,1);drawLeafCluster(W-66,y+44,1.2,-1);
+  for(const[x,yy,r]of[[150,y,40],[235,y+42,30],[W-150,y,40],[W-235,y+42,30],[330,y+58,26],[W-330,y+58,26]])
+   drawFlower(x,yy,r,"#facc15","#b45309");
+  // water pot centre
+  ctx.save();ctx.translate(W/2,y+8);
+  const g=ctx.createRadialGradient(-26,-30,10,0,10,105);g.addColorStop(0,"#fde68a");g.addColorStop(.55,"#d4af37");g.addColorStop(1,"#8a6414");
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,22,86,72,0,0,7);ctx.fill();
+  ctx.fillRect(-44,-66,88,34);ctx.beginPath();ctx.ellipse(0,-66,52,14,0,0,7);ctx.fill();
+  ctx.fillStyle="#7dd3fc";ctx.beginPath();ctx.ellipse(0,-68,44,10,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,22,86,72,0,Math.PI*.15,Math.PI*.55);ctx.stroke();
+  ctx.restore();
+  for(let i=0;i<14;i++){const x=W/2-150+i*23,yy=y-96+Math.abs(i-6.5)*9;
+   ctx.fillStyle="rgba(186,230,253,.9)";ctx.beginPath();ctx.ellipse(x,yy,6,10,0,0,7);ctx.fill();}
+ }else if(f.kind==="birthday"){
+  drawBalloon(138,y-16,62,"#d6336c");drawBalloon(238,y+18,48,"#f59e0b");drawBalloon(320,y-2,42,"#8b5cf6");
+  drawBalloon(W-138,y-16,62,"#0ea5c6");drawBalloon(W-238,y+18,48,"#22c55e");drawBalloon(W-320,y-2,42,"#ef4444");
+  drawCake(W/2,y+16,.78);
+ }else if(f.kind==="wedding"){
+  drawLeafCluster(66,y+40,1.25,1);drawLeafCluster(W-66,y+40,1.25,-1);
+  for(const[x,yy,r,c]of[[150,y,46,"#f9a8d4"],[240,y+44,34,"#ffffff"],[325,y+10,30,"#f472b6"],
+   [W-150,y,46,"#f9a8d4"],[W-240,y+44,34,"#ffffff"],[W-325,y+10,30,"#f472b6"]])
+   drawFlower(x,yy,r,c,"#d4af37");
+  drawRings(W/2,y+2,1.05);
+ }else if(f.kind==="thingyanFest"){
+  drawLeafCluster(66,y+44,1.2,1);drawLeafCluster(W-66,y+44,1.2,-1);
+  // padauk garland arc
+  for(let i=0;i<9;i++){const a=Math.PI*(.12+.76*i/8);
+   drawFlower(W/2+Math.cos(a)*330,y+66-Math.sin(a)*118,26,"#facc15","#b45309");}
+  for(const[x,yy,r]of[[150,y+16,38],[238,y+52,28],[W-150,y+16,38],[W-238,y+52,28]])
+   drawFlower(x,yy,r,"#fde047","#92400e");
+  // silver water bowl centre with splashing drops
+  ctx.save();ctx.translate(W/2,y+26);
+  const g=ctx.createLinearGradient(0,-30,0,74);g.addColorStop(0,"#f8fafc");g.addColorStop(.55,"#94a3b8");g.addColorStop(1,"#475569");
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-104,-26);
+  ctx.quadraticCurveTo(-92,58,0,66);ctx.quadraticCurveTo(92,58,104,-26);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#e2e8f0";ctx.beginPath();ctx.ellipse(0,-26,104,17,0,0,7);ctx.fill();
+  ctx.fillStyle="#38bdf8";ctx.beginPath();ctx.ellipse(0,-27,92,13,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,-27,58,8,0,0,7);ctx.stroke();
+  ctx.fillStyle="#64748b";ctx.fillRect(-42,64,84,12);
+  ctx.restore();
+  for(let i=0;i<15;i++){const x=W/2-168+i*24,yy=y-64+Math.abs(i-7)*10;
+   ctx.fillStyle="rgba(186,230,253,.95)";ctx.beginPath();ctx.ellipse(x,yy,6,11,0,0,7);ctx.fill();}
+ }else if(f.kind==="tazaungdaing"){
+  drawSkyLantern(140,y-26,1.05,"#f59e0b");drawSkyLantern(248,y+22,.78,"#ef4444");
+  drawSkyLantern(W-140,y-26,1.05,"#ef4444");drawSkyLantern(W-248,y+22,.78,"#f59e0b");
+  drawSkyLantern(348,y-44,.55,"#fde68a");drawSkyLantern(W-348,y-44,.55,"#fde68a");
+  // crescent moon centre
+  glowOrb(W/2,y-52,110,"#fde68a",.35);
+  ctx.save();ctx.fillStyle="#fef3c7";ctx.beginPath();
+  ctx.arc(W/2,y-52,52,0,7);ctx.arc(W/2+30,y-66,44,0,7);ctx.fill("evenodd");ctx.restore();
+  sparkle(W/2+66,y-96,14,"#ffffff",.95);sparkle(W/2-78,y-104,11,"#ffe9a8",.9);
+  // row of oil lamps
+  for(const dx of[-150,-75,0,75,150])drawOilLamp(W/2+dx,y+62,dx===0?1.05:.85);
+ }else if(f.kind==="birthdayParty"){
+  drawBunting(96,W/2-40,y-104,54);drawBunting(W/2+40,W-96,y-104,54);
+  drawBalloon(132,y+6,54,"#ec4899");drawBalloon(228,y+38,42,"#f59e0b");
+  drawBalloon(W-132,y+6,54,"#0ea5c6");drawBalloon(W-228,y+38,42,"#22c55e");
+  drawGift(W/2-150,y+40,52,"#6d28d9","#fde68a");drawGift(W/2+150,y+40,52,"#db2777","#ffffff");
+  drawCake(W/2,y+22,.72);
+  // confetti
+  const r=rng(777),cols=["#ef4444","#f59e0b","#22c55e","#38bdf8","#f472b6","#fde68a"];
+  for(let i=0;i<46;i++){ctx.save();ctx.translate(90+r()*(W-180),y-92+r()*168);
+   ctx.rotate(r()*Math.PI);ctx.globalAlpha=.75;ctx.fillStyle=cols[i%cols.length];
+   if(i%3)ctx.fillRect(-9,-4,18,8);else{ctx.beginPath();ctx.arc(0,0,6,0,7);ctx.fill();}
+   ctx.restore();}
+ }else if(f.kind==="myanmarGold"){
+  drawLeafCluster(66,y+44,1.2,1);drawLeafCluster(W-66,y+44,1.2,-1);
+  drawLotus(196,y+44,.95,"#f5d76e");drawLotus(W-196,y+44,.95,"#f5d76e");
+  for(const[x,yy,r]of[[300,y+52,28],[W-300,y+52,28],[128,y-6,30],[W-128,y-6,30]])
+   drawFlower(x,yy,r,"#fde68a","#92400e");
+  drawPagoda(W/2,y-6,.92);
+  for(const dx of[-210,-140,140,210])drawOilLamp(W/2+dx,y+78,.72);
+ }else{
+  drawLotus(185,y+34,1.05,"#a78bfa");drawLotus(W-185,y+34,1.05,"#f472b6");
+  drawLotus(W/2,y+16,1.35,"#e8c766");
+  for(const x of[330,W-330])drawFlower(x,y+44,30,"#f5d76e","#92400e");
+ }
+}
+function ellipsizeLine(line,maxWidth){
+ if(ctx.measureText(line+"…").width<=maxWidth)return line+"…";
+ const seg=(typeof Intl!=="undefined"&&Intl.Segmenter)?[...new Intl.Segmenter("my",{granularity:"grapheme"}).segment(line)].map(x=>x.segment):[...line];
+ while(seg.length&&ctx.measureText(seg.join("")+"…").width>maxWidth)seg.pop();
+ return seg.join("")+"…";
+}
+function fitLines(text,maxWidth,baseSize,maxLines,minSize,maxHeight,lineExtra){
+ let size=baseSize,lines=[];
+ while(true){
+  ctx.font="400 "+Math.round(size)+"px Pyidaungsu,'Myanmar Text',sans-serif";
+  lines=wrapText(text,maxWidth);
+  const fitsH=!maxHeight||lines.length*(size+(lineExtra||26))<=maxHeight;
+  if((lines.length<=maxLines&&fitsH)||size<=minSize)break;
+  size=Math.max(minSize,size-2);
+ }
+ ctx.font="400 "+Math.round(size)+"px Pyidaungsu,'Myanmar Text',sans-serif";
+ let truncated=false;
+ if(lines.length>maxLines){truncated=true;lines=lines.slice(0,maxLines);}
+ if(maxHeight){
+  const allowed=Math.max(1,Math.floor(maxHeight/(size+(lineExtra||26))));
+  if(lines.length>allowed){truncated=true;lines=lines.slice(0,allowed);}
+ }
+ if(truncated&&lines.length)lines[lines.length-1]=ellipsizeLine(lines[lines.length-1],maxWidth);
+ return{size:size,lines:lines,truncated:truncated};
+}
+function fitOneLineText(text,maxWidth,baseSize,weight){
+ const size=fitOneLine(text,maxWidth,baseSize,weight);
+ if(ctx.measureText(text).width<=maxWidth)return text;
+ return ellipsizeLine(text,maxWidth);
+}
+function fitOneLine(text,maxWidth,baseSize,weight){
+ let size=baseSize;
+ while(size>22){
+  ctx.font=weight+" "+Math.round(size)+"px Pyidaungsu,'Myanmar Text',sans-serif";
+  if(ctx.measureText(text).width<=maxWidth)break;
+  size-=2;
+ }
+ ctx.font=weight+" "+Math.round(size)+"px Pyidaungsu,'Myanmar Text',sans-serif";
+ return size;
+}
+function drawFrameMode(){
+ scheduleSave();
+ const f=FRAMES[state.frame];
+ const occ=TEMPLATES[$("occasion").value];
+ const scale=Number($("fontSize").value)/100;
+ const color=$("fontColor").value;
+ const g=ctx.createLinearGradient(0,0,W,H);
+ g.addColorStop(0,f.c1);g.addColorStop(.55,f.c2);g.addColorStop(1,f.c3);
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ drawDeco(f);
+ // outer velvet panel — nearly full canvas so the photo can be huge
+ ctx.save();ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=36;ctx.shadowOffsetY=10;
+ const pg=ctx.createLinearGradient(0,20,0,H-52);
+ pg.addColorStop(0,hexA(f.c3,.94));pg.addColorStop(.5,hexA(f.c2,.97));pg.addColorStop(1,hexA(f.c1,.98));
+ ctx.fillStyle=pg;ctx.beginPath();ctx.roundRect(26,18,W-52,H-70,24);ctx.fill();ctx.restore();
+ // ornate multi-layer gold frame (edges only)
+ ctx.strokeStyle=goldGrad(0,18,W,H-52,f);ctx.lineWidth=14;
+ ctx.beginPath();ctx.roundRect(34,26,W-68,H-86,20);ctx.stroke();
+ ctx.lineWidth=3.5;ctx.beginPath();ctx.roundRect(54,46,W-108,H-126,15);ctx.stroke();
+ ctx.lineWidth=2;ctx.globalAlpha=.8;ctx.beginPath();ctx.roundRect(63,55,W-126,H-144,12);ctx.stroke();ctx.globalAlpha=1;
+ for(const[x,y,sx,sy]of[[34,26,1,1],[W-34,26,-1,1],[34,H-60,1,-1],[W-34,H-60,-1,-1]])
+  cornerFlourish(x,y,sx,sy,f);
+ // compact title band (top ~120px only)
+ drawLeafCluster(84,62,.72,1);drawLeafCluster(W-84,62,.72,-1);
+ drawBow(W/2,50,.62,f.ribbon,f.accent);
+ ctx.textAlign="center";
+ ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=14;ctx.shadowOffsetY=4;
+ const tg=ctx.createLinearGradient(0,58,0,132);
+ tg.addColorStop(0,"#ffffff");tg.addColorStop(.55,f.accent2);tg.addColorStop(1,f.accent);
+ ctx.fillStyle=tg;
+ ctx.font="700 "+Math.round(54*scale)+"px Pyidaungsu,'Myanmar Text',sans-serif";
+ const titleLine=wrapText(occ.title,W-260)[0]||occ.title;
+ outlinedText(titleLine,W/2,104,7);
+ ctx.fillStyle=f.accent2;ctx.font="italic 700 29px Georgia,serif";
+ outlinedText(occ.sub,W/2,140,5);
+ ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ // PHOTO — fills most of the frame (948x1038 at 4:5; adapts to 1:1 / 9:16)
+ const px=66,py=152,pw=W-132,ph=H-312;
+ ctx.save();ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=26;ctx.shadowOffsetY=8;
+ ctx.fillStyle="#0a0a12";ctx.beginPath();ctx.roundRect(px,py,pw,ph,16);ctx.fill();ctx.restore();
+ ctx.save();ctx.beginPath();ctx.roundRect(px,py,pw,ph,16);ctx.clip();
+ if(state.photo){
+  const img=state.photo,zoom=Number($("photoZoom").value)/100;
+  const s=Math.max(pw/img.width,ph/img.height)*zoom;
+  const dw=img.width*s,dh=img.height*s;
+  const maxX=Math.max(0,(dw-pw)/2),maxY=Math.max(0,(dh-ph)/2);
+  const dx=Number($("photoX").value)/50*maxX;
+  const dy=Number($("photoY").value)/50*maxY;
+  ctx.drawImage(img,px+(pw-dw)/2+dx,py+(ph-dh)/2+dy,dw,dh);
+  const vg=ctx.createLinearGradient(0,py,0,py+ph);
+  vg.addColorStop(0,"rgba(0,0,0,.10)");vg.addColorStop(.18,"rgba(0,0,0,0)");
+  vg.addColorStop(.74,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.62)");
+  ctx.fillStyle=vg;ctx.fillRect(px,py,pw,ph);
+ }else{
+  const ig=ctx.createRadialGradient(W/2,py+ph*.36,60,W/2,py+ph/2,640);
+  ig.addColorStop(0,hexA(f.accent2,.5));ig.addColorStop(.55,hexA(f.c3,.85));ig.addColorStop(1,f.c1);
+  ctx.fillStyle=ig;ctx.fillRect(px,py,pw,ph);
+  ctx.fillStyle="rgba(255,255,255,.92)";
+  ctx.beginPath();ctx.arc(W/2,py+ph*.34,118,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(W/2,py+ph*.72,220,150,0,Math.PI,0);ctx.fill();
+  ctx.font="700 52px Pyidaungsu,'Myanmar Text',sans-serif";ctx.fillStyle="#ffffff";
+  ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=12;
+  ctx.fillText("ဓာတ်ပုံ ထည့်ပါ",W/2,py+ph-56);ctx.shadowBlur=0;
+ }
+ ctx.restore();
+ // message overlay on photo bottom (compact, gradient-backed)
+ const recipient=$("recipient").value.trim();
+ const sender=$("sender").value.trim();
+ const fit=fitLines($("message").value.trim(),W-300,36*scale,7,16,Math.round(ph*.45),12);
+ const msgLines=fit.lines;
+ const lineH=Math.round(fit.size+12);
+ let lines=(recipient?1:0)+msgLines.length+(sender?1:0);
+ let my=py+ph-34-(lines-1)*lineH;
+ ctx.textAlign="center";
+ ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=14;ctx.shadowOffsetY=4;
+ if(recipient){ctx.fillStyle=color;
+  outlinedText(fitOneLineText(recipient,W-260,38*scale,"700"),W/2,my,7);my+=lineH;}
+ ctx.fillStyle=color;
+ ctx.font="400 "+Math.round(fit.size)+"px Pyidaungsu,'Myanmar Text',sans-serif";
+ for(const line of msgLines){outlinedText(line,W/2,my,7);my+=lineH;}
+ if(sender){ctx.fillStyle=f.accent2;
+  outlinedText(fitOneLineText("— "+sender,W-260,38*scale,"700"),W/2,my,7);}
+ ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ // photo gold border + edge decorations overlapping photo corners/sides only
+ ctx.strokeStyle=goldGrad(px,py,px+pw,py+ph,f);ctx.lineWidth=8;
+ ctx.beginPath();ctx.roundRect(px,py,pw,ph,16);ctx.stroke();
+ ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(px-11,py-11,pw+22,ph+22,22);ctx.stroke();
+ for(const[x,y]of[[px,py],[px+pw,py],[px,py+ph],[px+pw,py+ph]])sparkle(x,y,16,f.accent2,.95);
+ if(f.kind==="christmas"||f.kind==="newyear"){
+  drawBauble(px+6,300,36,f.kind==="christmas"?"#d4af37":"#123a7a",f.accent2);
+  drawBauble(px+pw-6,300,36,f.kind==="christmas"?"#c8102e":"#b91c4a",f.accent2);
+ }else if(f.kind==="birthday"||f.kind==="birthdayParty"){
+  drawBalloon(px+6,290,34,"#d6336c");drawBalloon(px+pw-6,290,34,"#0ea5c6");
+ }else if(f.kind==="tazaungdaing"){
+  drawSkyLantern(px+6,292,.62,"#f59e0b");drawSkyLantern(px+pw-6,292,.62,"#ef4444");
+ }else{
+  const fc=(f.kind==="thingyan"||f.kind==="thingyanFest")?"#facc15":(f.kind==="myanmarGold"?"#fde68a":"#f9a8d4");
+  drawFlower(px+6,290,32,fc,"#d4af37");
+  drawFlower(px+pw-6,290,32,fc,"#d4af37");
+ }
+ // bottom decorations — scaled down into the strip below the photo, edges overlapping
+ ctx.save();
+ ctx.translate(W/2,H-62);ctx.scale(.52,.52);ctx.translate(-W/2,-(H-62));
+ frameBottomDeco(f);
+ ctx.restore();
+ // footer small, below frame
+ ctx.font="400 20px Pyidaungsu,'Myanmar Text',sans-serif";
+ ctx.fillStyle="rgba(255,255,255,.72)";ctx.textAlign="center";
+ ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=6;
+ ctx.fillText("TIP LAB mm · tiplabmm.github.io · CC BY-NC-SA 4.0",W/2,H-18);
+ ctx.shadowBlur=0;
+}
+
+
+function draw(){
+ applyAccent();
+ if(typeof syncWizard==="function")syncWizard();
+ if(state.mode==="frame"){drawFrameMode();return;}
+ scheduleSave();
+ const theme=THEMES[state.theme];
+ const occ=TEMPLATES[$("occasion").value];
+ const g=ctx.createLinearGradient(0,0,W,H);
+ g.addColorStop(0,theme.c1);g.addColorStop(.55,theme.c2);g.addColorStop(1,theme.c3);
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const bgImg=state.bg>=0?bgImages[state.bg]:null;
+ const hasBg=!!(bgImg&&bgImg.complete&&bgImg.naturalWidth);
+ const dim=Number($("bgDim").value)/100;      // 0..1 overlay darkness
+ const blurPx=Number($("bgBlur").value);       // 0..20 blur amount
+ if(hasBg){
+  drawBgPhoto(bgImg,blurPx);
+  // strong dark overlay, darkest at top/bottom where text sits
+  const ov=ctx.createLinearGradient(0,0,0,H);
+  ov.addColorStop(0,"rgba(2,6,18,"+(dim*.88).toFixed(3)+")");
+  ov.addColorStop(.45,"rgba(2,6,18,"+(dim*.68).toFixed(3)+")");
+  ov.addColorStop(1,"rgba(2,6,18,"+(dim*.95).toFixed(3)+")");
+  ctx.fillStyle=ov;ctx.fillRect(0,0,W,H);
+  // extra centre darkening behind the text block
+  const rg2=ctx.createRadialGradient(W/2,H*.52,80,W/2,H*.52,H*.62);
+  rg2.addColorStop(0,"rgba(2,6,18,"+(dim*.38).toFixed(3)+")");
+  rg2.addColorStop(1,"rgba(2,6,18,0)");
+  ctx.fillStyle=rg2;ctx.fillRect(0,0,W,H);
+ }else drawDeco(theme);
+ // elegant glass panel behind text
+ ctx.save();
+ if(hasBg){const pg=ctx.createLinearGradient(0,150,0,H-180);
+  pg.addColorStop(0,"rgba(4,10,26,"+(0.42+dim*.38).toFixed(3)+")");
+  pg.addColorStop(1,"rgba(4,10,26,"+(0.52+dim*.38).toFixed(3)+")");
+  ctx.fillStyle=pg;
+  ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=36;ctx.shadowOffsetY=10;
+ }else ctx.fillStyle="rgba(0,0,0,.20)";
+ ctx.strokeStyle=hexA(theme.accent,hasBg?.55:.38);ctx.lineWidth=2;
+ const panelTop=Math.round(H*.111),panelBot=H-Math.round(H*.133);
+ ctx.beginPath();ctx.roundRect(96,panelTop,W-192,panelBot-panelTop,34);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.stroke();
+ ctx.strokeStyle=hexA(theme.accent2,.16);ctx.beginPath();ctx.roundRect(110,panelTop+14,W-220,panelBot-panelTop-28,26);ctx.stroke();
+ ctx.restore();
+ ornateFrame(theme);
+ const scale=Number($("fontSize").value)/100;
+ const color=$("fontColor").value;
+ ctx.textAlign="center";
+ ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=18;ctx.shadowOffsetY=5;
+ const vs=Math.min(1.18,Math.max(.78,H/1350)); // vertical spacing factor per size
+ let y=Math.round(252*H/1350);
+ const recipient=$("recipient").value.trim();
+ if(recipient){
+  ctx.fillStyle=color;
+  outlinedText(fitOneLineText(recipient,W-280,46*scale,"700"),W/2,y,7);y+=Math.round(84*vs);
+ }
+ // gradient title with glow
+ const tg=ctx.createLinearGradient(0,y-80,0,y+30);
+ tg.addColorStop(0,"#ffffff");tg.addColorStop(.55,theme.accent2);tg.addColorStop(1,theme.accent);
+ ctx.fillStyle=tg;ctx.shadowColor=hexA(theme.accent,.75);ctx.shadowBlur=26;
+ const titleSize=fitOneLine(occ.title,W-230,86*scale,"700");
+ outlinedText(occ.title,W/2,y,9);y+=Math.round((titleSize+20)*vs);
+ ctx.shadowBlur=12;ctx.shadowColor="rgba(0,0,0,.5)";
+ ctx.fillStyle=theme.accent2;
+ ctx.font="italic 700 46px Georgia,serif";
+ outlinedText(occ.sub,W/2,y+4,7);y+=Math.round(76*vs);
+ ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ ornamentDivider(W/2,y-26,theme);y+=Math.round(34*vs);
+ if(state.photo){
+  const size=Math.round(360*Math.min(1.25,Math.max(.68,H/1350))),cx=W/2,cy=y+size/2;
+  glowOrb(cx,cy,size*.72,theme.accent,.28);
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,size/2,0,7);ctx.clip();
+  const img=state.photo,s=Math.max(size/img.width,size/img.height);
+  ctx.drawImage(img,cx-img.width*s/2,cy-img.height*s/2,img.width*s,img.height*s);
+  ctx.restore();
+  const rg=ctx.createLinearGradient(cx-size/2,cy-size/2,cx+size/2,cy+size/2);
+  rg.addColorStop(0,theme.accent);rg.addColorStop(.5,theme.accent2);rg.addColorStop(1,theme.accent);
+  ctx.strokeStyle=rg;ctx.lineWidth=9;ctx.beginPath();ctx.arc(cx,cy,size/2+4,0,7);ctx.stroke();
+  ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,cy,size/2+18,0,7);ctx.stroke();
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;
+   sparkle(cx+Math.cos(a)*(size/2+18),cy+Math.sin(a)*(size/2+18),i%3?8:13,theme.accent2,.95);}
+  y+=size+Math.round(72*vs);
+ }
+ ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=16;ctx.shadowOffsetY=4;
+ ctx.fillStyle=color;
+ const maxMsgLines=state.photo?(H>1500?8:5):(H>1500?12:H<1200?9:10);
+ const senderReserve=$("sender").value.trim()?Math.round(96*vs):Math.round(24*vs);
+ const msgAvail=Math.max(60,panelBot-y-senderReserve);
+ const fit=fitLines($("message").value.trim(),W-260,50*scale,maxMsgLines,20,msgAvail,26*vs);
+ ctx.font="400 "+Math.round(fit.size)+"px Pyidaungsu,'Myanmar Text',sans-serif";
+ for(const line of fit.lines){outlinedText(line,W/2,y,7);y+=Math.round((fit.size+26)*vs);}
+ const sender=$("sender").value.trim();
+ if(sender){
+  y+=24;ctx.fillStyle=theme.accent2;
+  outlinedText(fitOneLineText("— "+sender,W-280,48*scale,"700"),W/2,y,7);
+ }
+ ctx.shadowBlur=6;
+ ctx.font="400 21px Pyidaungsu,'Myanmar Text',sans-serif";
+ ctx.fillStyle="rgba(255,255,255,.72)";
+ ctx.fillText("TIP LAB mm · tiplabmm.github.io · CC BY-NC-SA 4.0",W/2,H-36);
+ ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+}
+
+function buildThemes(){
+ const box=$("themes");box.innerHTML="";
+ let lastGroup="";
+ THEMES.forEach((t,i)=>{
+  const group=t.group||"မူရင်းဒီဇိုင်းများ";
+  if(group!==lastGroup){
+   const heading=document.createElement("div");
+   heading.className="themeGroup";
+   heading.textContent=group;
+   box.appendChild(heading);
+   lastGroup=group;
+  }
+  const d=document.createElement("button");
+  d.className="theme"+(i===state.theme?" sel":"");
+  d.style.background="radial-gradient(circle at 78% 18%,"+t.accent2+"66,transparent 42%),radial-gradient(circle at 15% 85%,"+t.accent+"55,transparent 45%),linear-gradient(135deg,"+t.c1+","+t.c2+" 55%,"+t.c3+")";d.style.boxShadow="inset 0 0 0 2px "+t.accent+"88, inset 0 -18px 24px rgba(0,0,0,.35)";
+  d.innerHTML="<span style=\"font-size:22px;bottom:27px\">"+t.icon+"</span><span>"+t.name+"</span>";
+  d.setAttribute("aria-label",t.name);
+  d.onclick=()=>{state.theme=i;if(Number.isInteger(t.bg)){state.bg=t.bg;buildBgs();}buildThemes();draw();};
+  box.appendChild(d);
+ });
+}
+
+function buildBgs(){
+ const box=$("bgs");box.innerHTML="";
+ const none=document.createElement("button");
+ none.className="theme"+(state.bg===-1?" sel":"");
+ none.style.background="linear-gradient(135deg,#334155,#0f172a)";
+ none.innerHTML="<span style=\"font-size:22px;bottom:27px\">🚫</span><span>ပုံမသုံး</span>";
+ none.onclick=()=>{state.bg=-1;buildBgs();draw();};
+ box.appendChild(none);
+ PHOTOS.forEach((ph,i)=>{
+  const d=document.createElement("button");
+  d.className="theme"+(i===state.bg?" sel":"");
+  d.style.backgroundImage="url("+ph.file+")";d.style.backgroundSize="cover";d.style.backgroundPosition="center";
+  d.innerHTML="<span>"+ph.name+"</span>";
+  d.setAttribute("aria-label",ph.name);
+  d.onclick=()=>{state.bg=i;buildBgs();draw();};
+  box.appendChild(d);
+ });
+}
+function buildFrames(){
+ const box=$("frames");box.innerHTML="";
+ FRAMES.forEach((f,i)=>{
+  const d=document.createElement("button");
+  d.className="theme"+(i===state.frame?" sel":"");
+  d.style.background="radial-gradient(circle at 78% 18%,"+f.accent2+"66,transparent 42%),linear-gradient(135deg,"+f.c1+","+f.c2+" 55%,"+f.c3+")";
+  d.style.boxShadow="inset 0 0 0 3px "+f.accent+", inset 0 -18px 24px rgba(0,0,0,.35)";
+  d.innerHTML="<span style=\"font-size:22px;bottom:27px\">"+t.icon+"</span><span>"+t.name+"</span>";
+  d.setAttribute("aria-label",f.name);
+  d.onclick=()=>{state.frame=i;buildFrames();draw();};
+  box.appendChild(d);
+ });
+}
+function setMode(m){
+ state.mode=m;
+ $("modeCard").classList.toggle("sel",m==="card");
+ $("modeFrame").classList.toggle("sel",m==="frame");
+ $("frameBox").style.display=m==="frame"?"block":"none";
+ draw();
+}
+$("modeCard").onclick=()=>setMode("card");
+$("modeFrame").onclick=()=>setMode("frame");
+function buildPresets(){
+ const box=$("presets");box.innerHTML="";
+ const key=$("occasion").value;
+ TEMPLATES[key].presets.forEach((mm,i)=>{
+  const text=presetText(key,i);
+  const b=document.createElement("button");
+  b.type="button";b.className="presetBtn"+(text===$("message").value?" sel":"");b.textContent=text;
+  b.dataset.presetIndex=String(i);
+  box.appendChild(b);
+ });
+}
+function setOccasion(v){const t=TEMPLATES[v];$("occasion").value=v;$("message").value=presetText(v,0);
+ if(t.theme!==undefined){state.theme=t.theme;state.bg=t.bg;state.frame=t.frame;buildThemes();buildBgs();buildFrames();}
+ buildPresets();draw();}
+function setSize(sz){
+ state.size=SIZES[sz]?sz:"45";
+ W=SIZES[state.size][0];H=SIZES[state.size][1];
+ canvas.width=W;canvas.height=H;
+ $("size45").classList.toggle("sel",state.size==="45");
+ $("size11").classList.toggle("sel",state.size==="11");
+ $("size916").classList.toggle("sel",state.size==="916");
+ draw();
+}
+$("size45").onclick=()=>setSize("45");
+$("size11").onclick=()=>setSize("11");
+$("size916").onclick=()=>setSize("916");
+function randomDesign(){
+ const pick=n=>Math.floor(Math.random()*n);
+ state.theme=pick(THEMES.length);
+ state.frame=pick(FRAMES.length);
+ state.bg=pick(PHOTOS.length+1)-1; // -1 = no photo background
+ buildThemes();buildBgs();buildFrames();draw();
+ toast("ကျပန်း Design ရွေးပေးပြီးပါပြီ");
+}
+$("randomBtn").onclick=randomDesign;
+// localStorage autosave (form state only, never the photo file)
+const SAVE_KEY="tiplab-greeting-card-v1";
+let saveTimer=null;
+function scheduleSave(){
+ if(!state.ready||state.viewOnly||state.suppressSave)return;
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(()=>{
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(collect()));}catch(e){}
+ },400);
+}
+function resetAll(){
+ clearTimeout(saveTimer);saveTimer=null;
+ try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+ state.photo=null;$("photo").value="";
+ state.suppressSave=true; // do not re-save defaults until next user edit
+ apply({});
+ toast("အစကနေ ပြန်စပြီးပါပြီ");
+}
+// a genuine user edit ends reset suppression (download/share/link clicks do not)
+document.addEventListener("input",()=>{state.suppressSave=false;},true);
+document.addEventListener("change",()=>{state.suppressSave=false;},true);
+document.addEventListener("click",e=>{
+ const id=e.target&&e.target.id;
+ if(["resetBtn","downloadBtn","jpgBtn","shareBtn","linkBtn","copyBtn","videoBtn","videoDlBtn"].includes(id))return;
+ if(e.target.closest&&e.target.closest("button"))state.suppressSave=false;
+},true);
+$("resetBtn").onclick=resetAll;
+
+function collect(){
+ return {r:$("recipient").value,s:$("sender").value,o:$("occasion").value,
+  m:$("message").value,t:state.theme,b:state.bg,f:$("fontSize").value,c:$("fontColor").value,
+  dm:$("bgDim").value,bl:$("bgBlur").value,md:state.mode,fr:state.frame,pz:$("photoZoom").value,px:$("photoX").value,py:$("photoY").value,sz:state.size,lg:wishLang};
+}
+function apply(d){
+ $("recipient").value=d.r||"";$("sender").value=d.s||"";
+ $("occasion").value=TEMPLATES[d.o]?d.o:"newyear";
+ if(d.lg==="my"||d.lg==="en"||d.lg==="both")wishLang=d.lg; // old links have no lg: keep current choice
+ syncLangButtons();
+ $("message").value=d.m||presetText($("occasion").value,0);
+ state.theme=Math.min(Math.max(Number(d.t)||0,0),THEMES.length-1);
+ state.bg=(d.b===undefined?0:Math.min(Math.max(Number(d.b),-1),PHOTOS.length-1));
+ $("fontSize").value=d.f||100;$("fontColor").value=d.c||"#ffffff";
+ $("bgDim").value=(d.dm===undefined?70:Math.min(Math.max(Number(d.dm)||0,0),100));
+ $("bgBlur").value=(d.bl===undefined?8:Math.min(Math.max(Number(d.bl)||0,0),20));
+ state.frame=Math.min(Math.max(Number(d.fr)||0,0),FRAMES.length-1);
+ $("photoZoom").value=(d.pz===undefined?115:Math.min(Math.max(Number(d.pz)||115,100),300));
+ $("photoX").value=(d.px===undefined?0:Math.min(Math.max(Number(d.px)||0,-50),50));
+ $("photoY").value=(d.py===undefined?0:Math.min(Math.max(Number(d.py)||0,-50),50));
+ buildThemes();buildBgs();buildFrames();buildPresets();setSize(SIZES[d.sz]?d.sz:"45");setMode(d.md==="frame"?"frame":"card");
+}
+function encodeData(d){
+ const bytes=new TextEncoder().encode(JSON.stringify(d));
+ let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));
+ return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeData(str){
+ const b64=str.replace(/-/g,"+").replace(/_/g,"/");
+ const bin=atob(b64);const bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+$("occasion").addEventListener("change",e=>setOccasion(e.target.value));
+["recipient","sender","message","fontSize","fontColor","bgDim","bgBlur","photoZoom","photoX","photoY"].forEach(id=>
+ $(id).addEventListener("input",draw));
+
+// drag photo to reposition (frame mode)
+(function(){
+ let drag=null;
+ canvas.addEventListener("pointerdown",e=>{
+  if(state.mode!=="frame"||!state.photo)return;
+  drag={x:e.clientX,y:e.clientY,ox:Number($("photoX").value),oy:Number($("photoY").value)};
+  canvas.setPointerCapture(e.pointerId);
+ });
+ canvas.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const rect=canvas.getBoundingClientRect(),k=W/rect.width;
+  const clamp=v=>Math.min(Math.max(v,-50),50);
+  $("photoX").value=clamp(drag.ox+(e.clientX-drag.x)*k/9);
+  $("photoY").value=clamp(drag.oy+(e.clientY-drag.y)*k/9);
+  draw();
+ });
+ const end=()=>{drag=null;};
+ canvas.addEventListener("pointerup",end);
+ canvas.addEventListener("pointercancel",end);
+})();
+
+$("photo").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ const img=new Image();
+ img.onload=()=>{state.photo=img;draw();toast("ပုံ ထည့်ပြီးပါပြီ");};
+ img.src=URL.createObjectURL(file);
+});
+
+function exportName(ext){
+ const sz={"45":"4x5","11":"1x1","916":"9x16"}[state.size]||state.size;
+ return "greeting-card-"+$("occasion").value+"-"+sz+"-tiplabmm."+ext;
+}
+async function ensureFonts(){
+ try{
+  if(document.fonts){
+   await Promise.all([
+    document.fonts.load("700 50px Pyidaungsu","မင်္ဂလာပါ"),
+    document.fonts.load("400 50px Pyidaungsu","မင်္ဂလာပါ")
+   ]).catch(()=>{});
+   await document.fonts.ready;
+  }
+ }catch(e){}
+ draw();
+}
+async function downloadPNG(){
+ await ensureFonts();
+ const a=document.createElement("a");
+ a.download=exportName("png");
+ a.href=canvas.toDataURL("image/png");
+ a.click();toast("PNG ပုံ download လုပ်ပြီးပါပြီ");
+}
+$("downloadBtn").onclick=downloadPNG;
+async function downloadJPG(){
+ await ensureFonts();
+ const a=document.createElement("a");
+ a.download=exportName("jpg");
+ a.href=canvas.toDataURL("image/jpeg",0.92);
+ a.click();toast("JPG ပုံ download လုပ်ပြီးပါပြီ");
+}
+$("jpgBtn").onclick=downloadJPG;
+
+$("shareBtn").onclick=async()=>{
+ await ensureFonts();
+ try{
+  const blob=await new Promise(res=>canvas.toBlob(res,"image/png"));
+  const file=new File([blob],exportName("png"),{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:"နှုတ်ခွန်းဆက် Card",text:TEMPLATES[$("occasion").value].title});
+  }else if(navigator.share){
+   await navigator.share({title:"နှုတ်ခွန်းဆက် Card",text:TEMPLATES[$("occasion").value].title,url:location.href});
+  }else{downloadPNG();toast("Share မရသောကြောင့် ပုံ download လုပ်ပေးထားပါသည်");}
+ }catch(e){/* user cancelled */}
+};
+
+function makeLink(){
+ const url=location.origin+location.pathname+"#d="+encodeData(collect());
+ const text=TEMPLATES[$("occasion").value].title+" — "+url;
+ $("shareMessenger").href="fb-messenger://share/?link="+encodeURIComponent(url);
+ $("shareViber").href="viber://forward?text="+encodeURIComponent(text);
+ $("shareTelegram").href="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(TEMPLATES[$("occasion").value].title);
+ return url;
+}
+$("linkBtn").onclick=()=>{
+ $("shareLink").value=makeLink();$("linkBox").style.display="block";
+ $("shareLink").select();
+ toast("Link ထုတ်ပြီးပါပြီ");
+};
+$("copyBtn").onclick=async()=>{
+ try{await navigator.clipboard.writeText($("shareLink").value);toast("Link ကူးယူပြီးပါပြီ");}
+ catch(e){$("shareLink").select();document.execCommand("copy");toast("Link ကူးယူပြီးပါပြီ");}
+};
+$("ownBtn").onclick=()=>{location.hash="";state.viewOnly=false;document.body.classList.remove("viewOnly");$("ownBtn").style.display="none";draw();};
+
+// ===== Animated video export (6s, canvas.captureStream + MediaRecorder) =====
+const MM_NUM=["၀","၁","၂","၃","၄","၅","၆","၇","၈","၉"];
+const mmNum=n=>String(n).replace(/[0-9]/g,d=>MM_NUM[+d]);
+let videoBusy=false;
+let lastVideoURL=null,lastVideoName="greeting-card.mp4";
+function pickVideoMime(){
+ if(typeof MediaRecorder==="undefined")return null;
+ const cands=[["video/mp4;codecs=avc1.42E01E,mp4a.40.2","mp4"],["video/mp4","mp4"],
+  ["video/webm;codecs=vp9","webm"],["video/webm;codecs=vp8","webm"],["video/webm","webm"]];
+ for(const[m,ext]of cands){try{if(MediaRecorder.isTypeSupported(m))return{mime:m,ext:ext};}catch(e){}}
+ return null;
+}
+function makeParticles(deco,theme){
+ const P=[];const R=Math.random;
+ const base={snow:90,fireworks:0,petals:42,lanterns:26,waves:46,stars:80,bokeh:40,mandala:60}[deco];
+ const n=base===undefined?60:base;
+ for(let i=0;i<n;i++)P.push({x:R()*W,y:R()*H,r:2+R()*5,s:.35+R()*1.1,ph:R()*6.28,rot:R()*6.28,vr:(R()-.5)*.03,sw:14+R()*36});
+ return P;
+}
+function drawEffect(c2,deco,theme,P,t,dt,bursts){
+ const acc=theme.accent,acc2=theme.accent2;
+ c2.save();
+ if(deco==="snow"){
+  c2.fillStyle="#ffffff";
+  for(const p of P){p.y+=p.s*2.1*dt*60/60;p.x+=Math.sin(t*1.4+p.ph)*.7;
+   if(p.y>H+10){p.y=-10;p.x=Math.random()*W;}
+   c2.globalAlpha=.45+.5*Math.abs(Math.sin(t+p.ph));
+   c2.beginPath();c2.arc(p.x,p.y,p.r,0,7);c2.fill();}
+ }else if(deco==="petals"){
+  for(const p of P){p.y+=p.s*1.5;p.x+=Math.sin(t*1.1+p.ph)*1.1;p.rot+=p.vr;
+   if(p.y>H+30){p.y=-30;p.x=Math.random()*W;}
+   c2.save();c2.translate(p.x,p.y);c2.rotate(p.rot);c2.globalAlpha=.5;
+   c2.fillStyle=acc;c2.beginPath();c2.ellipse(0,0,p.r*1.5,p.r*2.6,0,0,7);c2.fill();c2.restore();}
+ }else if(deco==="lanterns"){
+  for(const p of P){p.y-=p.s*1.15;p.x+=Math.sin(t*.9+p.ph)*.6;
+   if(p.y<-50){p.y=H+50;p.x=Math.random()*W;}
+   const rad=p.r*5.2,g=c2.createRadialGradient(p.x,p.y,0,p.x,p.y,rad);
+   g.addColorStop(0,hexA(acc2,.85));g.addColorStop(.4,hexA(acc,.45));g.addColorStop(1,hexA(acc,0));
+   c2.globalAlpha=.8;c2.fillStyle=g;c2.beginPath();c2.arc(p.x,p.y,rad,0,7);c2.fill();
+   c2.globalAlpha=.95;c2.fillStyle=acc2;c2.beginPath();c2.ellipse(p.x,p.y,p.r*1.5,p.r*1.9,0,0,7);c2.fill();}
+ }else if(deco==="waves"){
+  c2.strokeStyle="#ffffff";c2.lineWidth=2;
+  for(const p of P){p.y-=p.s*1.7;p.x+=Math.sin(t*1.6+p.ph)*.8;
+   if(p.y<-20){p.y=H+20;p.x=Math.random()*W;}
+   c2.globalAlpha=.35+.4*Math.abs(Math.sin(t+p.ph));
+   c2.beginPath();c2.arc(p.x,p.y,p.r*1.7,0,7);c2.stroke();
+   c2.fillStyle="#ffffff";c2.beginPath();c2.arc(p.x-p.r*.6,p.y-p.r*.6,Math.max(1.4,p.r*.35),0,7);c2.fill();}
+ }else if(deco==="fireworks"){
+  if(Math.random()<dt*1.5&&bursts.length<4){
+   const cols=[acc,acc2,"#ffffff","#fda4af","#93c5fd"];
+   bursts.push({x:120+Math.random()*(W-240),y:110+Math.random()*(H*.45),t0:t,col:cols[Math.floor(Math.random()*cols.length)]});
+  }
+  for(let i=bursts.length-1;i>=0;i--){const b=bursts[i],age=t-b.t0;
+   if(age>1.5){bursts.splice(i,1);continue;}
+   const rad=40+age*150,a=Math.max(0,1-age/1.5);
+   c2.strokeStyle=b.col;c2.fillStyle=b.col;c2.lineCap="round";
+   for(let k=0;k<26;k++){const ang=k/26*6.283;
+    c2.globalAlpha=a*.9;c2.lineWidth=3.4;
+    c2.beginPath();c2.moveTo(b.x+Math.cos(ang)*rad*.55,b.y+Math.sin(ang)*rad*.55+age*age*26);
+    c2.lineTo(b.x+Math.cos(ang)*rad,b.y+Math.sin(ang)*rad+age*age*26);c2.stroke();
+    c2.beginPath();c2.arc(b.x+Math.cos(ang)*rad,b.y+Math.sin(ang)*rad+age*age*26,3.6,0,7);c2.fill();}}
+  // gentle gold dust under fireworks
+  c2.fillStyle=acc2;
+  for(let i=0;i<36;i++){const x=(i*173+t*22)%W,y=(i*311+Math.sin(t+i)*30+H)%H;
+   c2.globalAlpha=.25+.45*Math.abs(Math.sin(t*1.7+i));
+   c2.beginPath();c2.arc(x,y,2.2,0,7);c2.fill();}
+ }else{ // stars / bokeh / mandala / fallback: twinkling sparkles + gold dust
+  for(const p of P){p.y-=p.s*.32;p.x+=Math.sin(t*.8+p.ph)*.45;
+   if(p.y<-16){p.y=H+16;p.x=Math.random()*W;}
+   const tw=.3+.7*Math.abs(Math.sin(t*1.9+p.ph));
+   c2.globalAlpha=tw*.85;c2.fillStyle=(p.r>4.6?acc2:acc);
+   const sz=p.r*(deco==="bokeh"?2.6:1.5);
+   c2.beginPath();c2.arc(p.x,p.y,sz,0,7);c2.fill();
+   if(deco!=="bokeh"&&p.r>5.2){ // 4-point sparkle
+    c2.globalAlpha=tw;c2.strokeStyle=acc2;c2.lineWidth=2;c2.lineCap="round";
+    const L=sz*3.4;c2.beginPath();
+    c2.moveTo(p.x-L,p.y);c2.lineTo(p.x+L,p.y);c2.moveTo(p.x,p.y-L);c2.lineTo(p.x,p.y+L);c2.stroke();}}
+ }
+ c2.restore();c2.globalAlpha=1;
+}
+async function exportAnimatedVideo(){
+ if(videoBusy)return;
+ const btn=$("videoBtn"),note=$("videoNote");
+ const pick=pickVideoMime();
+ if(!pick||typeof canvas.captureStream!=="function"){
+  toast("ဒီ browser မှာ video ထုတ်လို့ မရပါ");
+  note.textContent="ဒီ browser မှာ video ထုတ်ရန် မရပါ (iPhone Safari အဟောင်းများတွင် မရနိုင်ပါ)။ Chrome သို့မဟုတ် Safari နောက်ဆုံးဗားရှင်းဖြင့် စမ်းကြည့်ပါ။ PNG/JPG ပုံတော့ ထုတ်နိုင်ပါသည်။";
+  return;
+ }
+ videoBusy=true;btn.disabled=true;
+ const origLabel=btn.textContent;
+ try{
+  await ensureFonts();draw();
+  // snapshot of the finished static card
+  const snap=document.createElement("canvas");snap.width=W;snap.height=H;
+  snap.getContext("2d").drawImage(canvas,0,0);
+  const rec=document.createElement("canvas");rec.width=W;rec.height=H;
+  const c2=rec.getContext("2d");
+  const theme=state.mode==="frame"?FRAMES[state.frame]:THEMES[state.theme];
+  const deco=theme.deco||"stars";
+  const P=makeParticles(deco,theme),bursts=[];
+  const stream=rec.captureStream(30);
+  const mr=new MediaRecorder(stream,{mimeType:pick.mime,videoBitsPerSecond:8000000});
+  const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  const done=new Promise(res=>{mr.onstop=res;});
+  const DUR=6;let start=null,last=null,lastShown=-1;
+  mr.start(200);
+  await new Promise(resolve=>{
+   const frame=ts=>{
+    if(start===null){start=ts;last=ts;}
+    const t=(ts-start)/1000,dt=Math.min(.05,(ts-last)/1000);last=ts;
+    const shown=Math.min(DUR,Math.floor(t)+1);
+    if(shown!==lastShown){lastShown=shown;
+     btn.textContent="🎬 ထုတ်နေပါတယ်… "+mmNum(shown)+"/"+mmNum(DUR)+" စက္ကန့်";}
+    // Ken Burns slow zoom 1.00 -> 1.05
+    const z=1+0.05*Math.min(1,t/DUR),dw=W*z,dh=H*z;
+    c2.drawImage(snap,(W-dw)/2,(H-dh)/2,dw,dh);
+    // gentle fade-in veil over first 0.9s
+    if(t<0.9){c2.fillStyle="rgba(4,8,20,"+(0.38*(1-t/0.9)).toFixed(3)+")";c2.fillRect(0,0,W,H);}
+    drawEffect(c2,deco,theme,P,t,dt,bursts);
+    // soft fade-out at the very end
+    if(t>DUR-0.45){c2.fillStyle="rgba(4,8,20,"+(0.30*(t-(DUR-0.45))/0.45).toFixed(3)+")";c2.fillRect(0,0,W,H);}
+    if(t<DUR)requestAnimationFrame(frame);else resolve();
+   };
+   requestAnimationFrame(frame);
+  });
+  mr.stop();await done;
+  const blob=new Blob(chunks,{type:pick.mime.split(";")[0]});
+  // Show the finished video in the page first; download only when tapped
+  // (mobile browsers handle direct downloads poorly).
+  if(lastVideoURL)URL.revokeObjectURL(lastVideoURL);
+  lastVideoURL=URL.createObjectURL(blob);
+  lastVideoName=exportName(pick.ext);
+  const box=$("videoPreviewBox"),vid=$("videoPreview");
+  vid.src=lastVideoURL;
+  box.style.display="block";
+  const dl=$("videoDlBtn");
+  dl.textContent="⬇️ Video Download ဆွဲရန် ("+pick.ext.toUpperCase()+")";
+  try{await vid.play();}catch(e){}
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+  if(pick.ext==="mp4"){
+   toast("Video ထုတ်ပြီးပါပြီ — အောက်မှာ ကြည့်နိုင်ပါသည်");
+   note.textContent="MP4 video ထုတ်ပြီးပါပြီ။ အောက်က preview မှာ ကြည့်ပြီး Download ခလုတ်နှိပ်ပြီး သိမ်းပါ။ TikTok / Facebook Reels / YouTube Shorts တွင် တင်နိုင်ပါသည်။";
+  }else{
+   toast("Video ထုတ်ပြီးပါပြီ — အောက်မှာ ကြည့်နိုင်ပါသည်");
+   note.textContent="ဒီ browser မှာ WebM ပဲ ရပါတယ်။ အောက်က preview မှာ ကြည့်ပြီး Download ခလုတ်နှိပ်ပြီး သိမ်းပါ။ WebM ကို TikTok / Facebook တွင် တိုက်ရိုက် တင်လို့ မရနိုင်ပါ။ MP4 လိုချင်ရင် Chrome သို့မဟုတ် Safari နောက်ဆုံးဗားရှင်းဖြင့် ထုတ်ပါ။";
+  }
+ }catch(e){
+  toast("Video ထုတ်ရာတွင် အမှား ဖြစ်သွားပါသည်");
+  note.textContent="Video ထုတ်ရာတွင် အမှား ဖြစ်သွားပါသည်။ ထပ်စမ်းကြည့်ပါ။";
+ }finally{
+  btn.disabled=false;btn.textContent=origLabel;videoBusy=false;
+  draw(); // restore normal static preview
+ }
+}
+$("videoBtn").onclick=exportAnimatedVideo;
+$("videoDlBtn").onclick=()=>{
+ if(!lastVideoURL){toast("Video အရင် ထုတ်ပေးပါ");return;}
+ const a=document.createElement("a");
+ a.download=lastVideoName;
+ a.href=lastVideoURL;a.click();
+ toast("Video download စတင်ပါပြီ");
+};
+
+
+// ===== Easy Wizard mode (same state as advanced editor) =====
+const WIZ_TITLES=["အခါရွေးရန်","စာရွေးရန်","နာမည်များ","ပုံစံရွေးရန်","ဓာတ်ပုံ","အရွယ်အစား","ပြီးပါပြီ"];
+const WIZ_MM=["၁","၂","၃","၄","၅","၆","၇"];
+const WIZ_OPTIONAL=[2,4]; // names + photo steps can be skipped
+let wizStep=0,wizBuilt=false,wizLastOccasion=null;
+function setUIMode(m){
+ document.body.classList.toggle("wizardMode",m!=="advanced");
+ document.body.classList.toggle("advancedMode",m==="advanced");
+ $("uiWizardBtn").classList.toggle("sel",m!=="advanced");
+ $("uiAdvancedBtn").classList.toggle("sel",m==="advanced");
+ try{localStorage.setItem("tiplab-greeting-ui",m);}catch(e){}
+ if(m!=="advanced")syncWizard();
+ draw();
+}
+$("uiWizardBtn").onclick=()=>setUIMode("wizard");
+$("uiAdvancedBtn").onclick=()=>setUIMode("advanced");
+function wizGo(n,scroll){
+ wizStep=Math.min(Math.max(n,0),WIZ_TITLES.length-1);
+ document.querySelectorAll(".wizStep").forEach(el=>el.classList.toggle("on",Number(el.dataset.step)===wizStep));
+ $("wizProgressBar").style.width=((wizStep+1)/WIZ_TITLES.length*100)+"%";
+ $("wizStepLabel").textContent="အဆင့် "+WIZ_MM[wizStep]+" / ၇ — "+WIZ_TITLES[wizStep];
+ $("wizBackBtn").disabled=wizStep===0;
+ $("wizNextBtn").style.display=wizStep===WIZ_TITLES.length-1?"none":"";
+ $("wizSkipBtn").style.display=WIZ_OPTIONAL.includes(wizStep)?"":"none";
+ document.body.classList.toggle("wizFinal",wizStep===WIZ_TITLES.length-1);
+ if(wizStep===WIZ_TITLES.length-1){buildWizSummary();draw();}
+ if(scroll!==false&&document.body.classList.contains("wizardMode")&&!state.viewOnly){
+  const panel=$("wizardPanel");
+  if(panel&&panel.scrollIntoView)panel.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+}
+$("wizBackBtn").onclick=()=>wizGo(wizStep-1);
+$("wizNextBtn").onclick=()=>wizGo(wizStep+1);
+$("wizSkipBtn").onclick=()=>wizGo(wizStep+1);
+function wizTile(box,cls,bgHTML,label,sel,fn){
+ const d=document.createElement("button");d.type="button";
+ d.className=cls+(sel?" sel":"");d.innerHTML=bgHTML;
+ d.setAttribute("aria-label",label);d.onclick=fn;box.appendChild(d);return d;
+}
+function buildWizOccasions(){
+ const box=$("wizOccasions");box.innerHTML="";
+ Array.from($("occasion").options).forEach(o=>{
+  wizTile(box,"wizOccBtn",o.textContent,o.textContent,o.value===$("occasion").value,()=>{
+   setOccasion(o.value);wizGo(1);
+  });
+ });
+}
+function buildWizPresets(){
+ const box=$("wizPresets");box.innerHTML="";
+ const key=$("occasion").value;
+ TEMPLATES[key].presets.forEach((mm,i)=>{
+  const text=presetText(key,i);
+  const b=document.createElement("button");b.type="button";
+  b.className="presetBtn"+(text===$("message").value?" sel":"");
+  b.textContent=text;
+  b.dataset.presetIndex=String(i);
+  box.appendChild(b);
+ });
+}
+function buildWizThemes(){
+ const box=$("wizThemes");box.innerHTML="";
+ THEMES.forEach((t,i)=>{
+  const d=wizTile(box,"theme","<span style=\"font-size:22px;bottom:27px\">"+t.icon+"</span><span>"+t.name+"</span>",t.name,i===state.theme,()=>{
+   state.theme=i;buildThemes();draw();
+  });
+  d.style.background="radial-gradient(circle at 78% 18%,"+t.accent2+"66,transparent 42%),radial-gradient(circle at 15% 85%,"+t.accent+"55,transparent 45%),linear-gradient(135deg,"+t.c1+","+t.c2+" 55%,"+t.c3+")";
+  d.style.boxShadow="inset 0 0 0 2px "+t.accent+"88, inset 0 -18px 24px rgba(0,0,0,.35)";
+ });
+}
+function buildWizBgs(){
+ const box=$("wizBgs");box.innerHTML="";
+ const none=wizTile(box,"theme","<span style=\"font-size:22px;bottom:27px\">🚫</span><span>ပုံမသုံး</span>","ပုံမသုံး",state.bg===-1,()=>{
+  state.bg=-1;buildBgs();draw();
+ });
+ none.style.background="linear-gradient(135deg,#334155,#0f172a)";
+ PHOTOS.forEach((ph,i)=>{
+  const d=wizTile(box,"theme","<span>"+ph.name+"</span>",ph.name,i===state.bg,()=>{
+   state.bg=i;buildBgs();draw();
+  });
+  d.style.backgroundImage="url("+ph.file+")";d.style.backgroundSize="cover";d.style.backgroundPosition="center";
+ });
+}
+function buildWizFrames(){
+ const box=$("wizFrames");box.innerHTML="";
+ FRAMES.forEach((f,i)=>{
+  const d=wizTile(box,"theme","<span style=\"font-size:22px;bottom:27px\">"+f.icon+"</span><span>"+f.name+"</span>",f.name,i===state.frame,()=>{
+   state.frame=i;buildFrames();draw();
+  });
+  d.style.background="radial-gradient(circle at 78% 18%,"+f.accent2+"66,transparent 42%),linear-gradient(135deg,"+f.c1+","+f.c2+" 55%,"+f.c3+")";
+  d.style.boxShadow="inset 0 0 0 3px "+f.accent+", inset 0 -18px 24px rgba(0,0,0,.35)";
+ });
+}
+function occLabel(){
+ const o=$("occasion").selectedOptions&&$("occasion").selectedOptions[0];
+ return o?o.textContent:$("occasion").value;
+}
+function buildWizSummary(){
+ const box=$("wizSummary");box.innerHTML="";
+ const sizeLabel={"45":"4:5","11":"1:1","916":"9:16"}[state.size]||state.size;
+ const chips=[
+  ["🎉 "+occLabel(),0],
+  ["💌 စာပြင်ရန်",1],
+  ["✍️ "+($("recipient").value.trim()||"နာမည် မထည့်ထား"),2],
+  ["🎨 "+(state.mode==="frame"?"Frame · "+FRAMES[state.frame].name:"Card · "+THEMES[state.theme].name),3],
+  ["📷 "+(state.photo?"ဓာတ်ပုံ ထည့်ထား":"ဓာတ်ပုံ မထည့်ထား"),4],
+  ["📐 "+sizeLabel,5]
+ ];
+ chips.forEach(([label,step])=>{
+  const b=document.createElement("button");b.type="button";b.className="wizChip";
+  b.textContent=label;b.onclick=()=>wizGo(step);box.appendChild(b);
+ });
+}
+function syncWizard(){
+ if(!wizBuilt)return;
+ // occasion changed (advanced select / setOccasion / apply / reset) -> rebuild dependent lists
+ if(wizLastOccasion!==$("occasion").value){
+  wizLastOccasion=$("occasion").value;
+  buildWizOccasions();buildWizPresets();
+ }
+ // selection highlights (lightweight class toggles)
+ const mark=(boxId,idx)=>{const box=$(boxId);if(!box)return;
+  Array.from(box.children).forEach((el,i)=>el.classList.toggle("sel",i===idx));};
+ mark("wizThemes",state.theme);
+ mark("wizBgs",state.bg+1); // +1 for the "no photo" tile
+ mark("wizFrames",state.frame);
+ Array.from($("wizPresets").children).forEach(el=>el.classList.toggle("sel",el.textContent===$("message").value));
+ Array.from($("presets").children).forEach(el=>el.classList.toggle("sel",el.textContent===$("message").value));
+ $("wizModeCard").classList.toggle("sel",state.mode==="card");
+ $("wizModeFrame").classList.toggle("sel",state.mode==="frame");
+ $("wizFrameWrap").style.display=state.mode==="frame"?"block":"none";
+ $("wizSize45").classList.toggle("sel",state.size==="45");
+ $("wizSize11").classList.toggle("sel",state.size==="11");
+ $("wizSize916").classList.toggle("sel",state.size==="916");
+ $("wizPhotoRemove").style.display=state.photo?"":"none";
+ // mirror field values unless the user is typing in the wizard field
+ const mirror=(wizId,advId)=>{const w=$(wizId),a=$(advId);
+  if(document.activeElement!==w&&w.value!==a.value)w.value=a.value;};
+ mirror("wizRecipient","recipient");mirror("wizSender","sender");mirror("wizMessage","message");
+ mirror("wizBgDim","bgDim");mirror("wizBgBlur","bgBlur");
+ mirror("wizPhotoZoom","photoZoom");mirror("wizPhotoX","photoX");mirror("wizPhotoY","photoY");
+ mirror("wizFontSize","fontSize");mirror("wizFontColor","fontColor");
+ if(wizStep===WIZ_TITLES.length-1)buildWizSummary();
+}
+function buildWizard(){
+ // Delegated click handling keeps dynamically-created wish buttons reliably clickable
+ // on touch devices and after the preset list is rebuilt.
+ ["wizPresets","presets"].forEach(boxId=>{
+  const box=$(boxId);
+  if(box && !box.dataset.clickBound){
+   box.dataset.clickBound="1";
+   box.addEventListener("click",ev=>{
+    const btn=ev.target.closest("button.presetBtn");
+    if(!btn || !box.contains(btn))return;
+    ev.preventDefault();
+    const idx=Number(btn.dataset.presetIndex);
+    const key=$("occasion").value;
+    if(!Number.isInteger(idx)||!TEMPLATES[key]||!TEMPLATES[key].presets[idx])return;
+    const chosen=presetText(key,idx);
+    $("message").value=chosen;
+    const wm=$("wizMessage");if(wm)wm.value=chosen;
+    draw();
+    buildPresets();
+    buildWizPresets();
+   },true);
+  }
+ });
+ syncLangButtons();
+ $("langMy").onclick=()=>setWishLang("my");
+ $("langEn").onclick=()=>setWishLang("en");
+ $("langBoth").onclick=()=>setWishLang("both");
+ $("wizLangMy").onclick=()=>setWishLang("my");
+ $("wizLangEn").onclick=()=>setWishLang("en");
+ $("wizLangBoth").onclick=()=>setWishLang("both");
+ buildWizOccasions();buildWizPresets();buildWizThemes();buildWizBgs();buildWizFrames();
+ wizLastOccasion=$("occasion").value;
+ const bindText=(wizId,advId)=>{$(wizId).addEventListener("input",e=>{$(advId).value=e.target.value;draw();});};
+ bindText("wizRecipient","recipient");bindText("wizSender","sender");bindText("wizMessage","message");
+ const bindRange=(wizId,advId)=>{$(wizId).addEventListener("input",e=>{$(advId).value=e.target.value;draw();});};
+ bindRange("wizBgDim","bgDim");bindRange("wizBgBlur","bgBlur");
+ bindRange("wizPhotoZoom","photoZoom");bindRange("wizPhotoX","photoX");bindRange("wizPhotoY","photoY");
+ bindRange("wizFontSize","fontSize");bindRange("wizFontColor","fontColor");
+ $("wizModeCard").onclick=()=>setMode("card");
+ $("wizModeFrame").onclick=()=>setMode("frame");
+ $("wizRandomBtn").onclick=randomDesign;
+ $("wizSize45").onclick=()=>setSize("45");
+ $("wizSize11").onclick=()=>setSize("11");
+ $("wizSize916").onclick=()=>setSize("916");
+ $("wizPhoto").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image();
+  img.onload=()=>{state.photo=img;draw();toast("ပုံ ထည့်ပြီးပါပြီ");};
+  img.src=URL.createObjectURL(file);
+ });
+ $("wizPhotoRemove").onclick=()=>{state.photo=null;$("photo").value="";$("wizPhoto").value="";draw();toast("ပုံ ဖယ်ရှားပြီးပါပြီ");};
+ $("wizPngBtn").onclick=()=>$("downloadBtn").click();
+ $("wizJpgBtn").onclick=()=>$("jpgBtn").click();
+ $("wizVideoBtn").onclick=()=>$("videoBtn").click();
+ $("wizShareBtn").onclick=()=>$("shareBtn").click();
+ $("wizLinkBtn").onclick=()=>{$("linkBtn").click();
+  const lb=$("linkBox");if(lb&&lb.scrollIntoView)lb.scrollIntoView({behavior:"smooth",block:"center"});};
+ $("wizResetBtn").onclick=()=>{resetAll();wizGo(0);};
+ wizBuilt=true;
+ wizGo(0,false);
+ syncWizard();
+}
+
+// init: recipient link view, restored autosave, or fresh editor
+(function init(){
+ buildThemes();buildBgs();buildFrames();buildWizard();
+ try{if(localStorage.getItem("tiplab-greeting-ui")==="advanced")setUIMode("advanced");}catch(e){}
+ const m=location.hash.match(/#d=([A-Za-z0-9\-_]+)/);
+ if(m){
+  try{
+   state.viewOnly=true;
+   apply(decodeData(m[1]));
+   document.body.classList.add("viewOnly");
+   $("ownBtn").style.display="block";
+   state.ready=true;
+   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+   return;
+  }catch(e){state.viewOnly=false;/* fall through to editor */}
+ }
+ let restored=false;
+ try{
+  const saved=localStorage.getItem(SAVE_KEY);
+  if(saved){apply(JSON.parse(saved));restored=true;}
+ }catch(e){}
+ if(!restored)setOccasion("newyear");
+ state.ready=true;
+ draw();
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>
